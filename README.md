@@ -12,3 +12,13 @@ Phase 1 is Home Rock: the first planet, playable from the first to the last robo
 - Work is tracked in the [Phase 1: Home Rock milestone](https://github.com/MarcelRoozekrans/robot-rescue/milestone/1). Issues run lowest number first.
 
 The code layout (`src/`, `tests/`, `game/`) is set up in issue #2.
+
+## Set up a Windows laptop
+
+One script installs everything needed to build the game and export it to an Android phone: Git, the .NET 9 SDK, OpenJDK 17, Godot 4.7 (.NET) with its export templates, the Android SDK parts Godot 4.7 asks for, and a debug keystore. It is safe to run again.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\bootstrap-windows.ps1
+```
+
+Afterwards, open a new terminal. To export to a phone, turn on USB debugging on it, plug it in, and check that `adb devices` lists it.
