@@ -122,9 +122,9 @@ public partial class RoomCard : Control
         var room = RoomRect();
         var textWidth = Mathf.Max(40f, room.Position.X - 24f);
         var height = Size.Y;
-        Place(_name, 24, height * 0.2f, textWidth, Mathf.Clamp(height * 0.15f, 16, 64));
-        Place(_robotName, 24, height * 0.2f + height * 0.2f, textWidth, Mathf.Clamp(height * 0.1f, 12, 44));
-        Place(_planet, 24, height * 0.2f + height * 0.34f, textWidth, Mathf.Clamp(height * 0.085f, 11, 38));
+        Place(_name, 24, height * 0.2f, textWidth, Mathf.Clamp(height * 0.115f, 14, 52));
+        Place(_robotName, 24, height * 0.2f + height * 0.2f, textWidth, Mathf.Clamp(height * 0.085f, 11, 38));
+        Place(_planet, 24, height * 0.2f + height * 0.34f, textWidth, Mathf.Clamp(height * 0.075f, 10, 34));
     }
 
     private static void Place(Label label, float x, float y, float width, float fontSize)
