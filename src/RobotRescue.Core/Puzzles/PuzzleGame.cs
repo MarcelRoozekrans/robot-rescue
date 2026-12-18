@@ -1,3 +1,5 @@
+using RobotRescue.Core.Solver;
+
 namespace RobotRescue.Core.Puzzles;
 
 /// <summary>A puzzle being played: a definition plus the current state, with reset.</summary>
@@ -24,6 +26,9 @@ public sealed class PuzzleGame
     }
 
     public bool IsDoorOpen(Position door) => PuzzleRules.IsDoorOpen(Definition, State, door);
+
+    /// <summary>The free hint for the current state. Asking costs nothing and changes nothing.</summary>
+    public HintResult Hint() => PuzzleHints.Next(Definition, State);
 
     /// <summary>Puts the puzzle back to its starting state.</summary>
     public void Reset() => State = Definition.StartState;
