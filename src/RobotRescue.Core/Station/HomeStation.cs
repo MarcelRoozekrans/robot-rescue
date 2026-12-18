@@ -8,6 +8,7 @@ public sealed class HomeStation
 {
     private readonly List<string> _rescued = [];
     private bool _celebrationShown;
+    private bool _openingSeen;
 
     public HomeStation()
     {
@@ -19,6 +20,9 @@ public sealed class HomeStation
 
     /// <summary>True once the celebration for the fifth robot has been shown.</summary>
     public bool CelebrationShown => _celebrationShown;
+
+    /// <summary>True once the opening pictures of the story have been seen or skipped.</summary>
+    public bool OpeningSeen => _openingSeen;
 
     /// <summary>True when all five robots are rescued and the celebration has not been shown yet.</summary>
     public bool CelebrationPending => IsComplete && !_celebrationShown;
@@ -36,7 +40,7 @@ public sealed class HomeStation
 
     /// <summary>Rebuilds a station from the robots rescued so far, in rescue order.</summary>
     /// <exception cref="ArgumentException">A key is blank, a robot appears twice or there are more than five.</exception>
-    public static HomeStation Restore(IEnumerable<string> rescuedRobots, bool celebrationShown = false)
+    public static HomeStation Restore(IEnumerable<string> rescuedRobots, bool celebrationShown = false, bool openingSeen = false)
     {
         var station = new HomeStation();
         foreach (var robot in rescuedRobots)
@@ -56,6 +60,7 @@ public sealed class HomeStation
             station._rescued.Add(robot);
         }
         station._celebrationShown = celebrationShown && station.IsComplete;
+        station._openingSeen = openingSeen;
         return station;
     }
 
@@ -67,6 +72,9 @@ public sealed class HomeStation
             _celebrationShown = true;
         }
     }
+
+    /// <summary>The opening was seen or skipped, so it does not show again on start.</summary>
+    public void MarkOpeningSeen() => _openingSeen = true;
 
     /// <summary>A robot was rescued: it opens the next closed room and lives there.</summary>
     public RescueResult Rescue(string robotKey)

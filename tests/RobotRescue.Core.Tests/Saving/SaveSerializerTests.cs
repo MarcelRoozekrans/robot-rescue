@@ -35,7 +35,7 @@ public class SaveSerializerTests
     {
         var json = SaveSerializer.Serialize(StationWith("robot-1", "robot-2"));
 
-        Assert.Equal("""{"version":1,"rescuedRobots":["robot-1","robot-2"],"celebrated":false}""", json);
+        Assert.Equal("""{"version":1,"rescuedRobots":["robot-1","robot-2"],"celebrated":false,"openingSeen":false}""", json);
         Assert.Equal(1, SaveSerializer.CurrentVersion);
     }
 
@@ -119,5 +119,33 @@ public class SaveSerializerTests
 
         Assert.Equal(LoadStatus.Loaded, loaded.Status);
         Assert.Equal(1, loaded.Station.OpenRoomCount);
+    }
+
+    [Fact]
+    public void Whether_the_opening_was_seen_survives_a_save_and_load()
+    {
+        var station = StationWith("robot-1");
+        station.MarkOpeningSeen();
+
+        var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(station));
+
+        Assert.True(loaded.Station.OpeningSeen);
+        Assert.False(SaveSerializer.Deserialize(SaveSerializer.Serialize(StationWith("robot-1"))).Station.OpeningSeen);
+    }
+
+    [Fact]
+    public void A_save_without_the_opening_field_loads_with_the_opening_not_seen()
+    {
+        var loaded = SaveSerializer.Deserialize("""{"version":1,"rescuedRobots":["robot-1"],"celebrated":false}""");
+
+        Assert.Equal(LoadStatus.Loaded, loaded.Status);
+        Assert.False(loaded.Station.OpeningSeen);
+        Assert.Single(loaded.Station.RescuedRobots);
+    }
+
+    [Fact]
+    public void An_opening_field_that_is_not_true_or_false_is_a_broken_save()
+    {
+        Assert.Equal(LoadStatus.Broken, SaveSerializer.Deserialize("""{"version":1,"rescuedRobots":[],"openingSeen":"yes"}""").Status);
     }
 }

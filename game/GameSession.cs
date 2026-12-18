@@ -47,6 +47,16 @@ public static class GameSession
         Store.Save(Station);
     }
 
+    /// <summary>The opening was seen or skipped. It is saved, so it does not show again on start.</summary>
+    public static void MarkOpeningSeen()
+    {
+        if (!Station.OpeningSeen)
+        {
+            Station.MarkOpeningSeen();
+            Store.Save(Station);
+        }
+    }
+
     private static SaveStore Store =>
         _store ??= new SaveStore(new FileSaveStorage(System.IO.Path.Combine(OS.GetUserDataDir(), "save.json")));
 
