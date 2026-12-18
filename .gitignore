@@ -1,0 +1,13 @@
+# Godot
+game/.godot/
+game/.mono/
+game/export/
+*.apk
+*.aab
+*.idsig
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
