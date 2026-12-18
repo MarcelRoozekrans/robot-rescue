@@ -28,6 +28,7 @@ In:
 - At each place not yet rescued, its stuck robot is shown; at a rescued place, a rescued sign.
 - Only the next place can be started; places further on are dim. Tapping it starts its pair, with the story picture first.
 - After a rescue, the path lights up to that place when the player returns to the map or station.
+- Fog on the map: at the start Home Rock lies under fog. Each rescue blows the fog away from its place; after the fifth rescue the whole planet is clear.
 - Behind each puzzle grid, the edge of the screen shows the place of its pair.
 - Place names come from the translation files.
 
@@ -47,6 +48,7 @@ Out:
 6. Given a puzzle, then the screen around the grid shows the place of its pair, and the grid itself is unchanged.
 7. The map state follows the saved progress and survives a restart.
 8. Place names come from the translation files and change with the language.
+9. Given no robot is rescued, then fog covers all five places; given a place's robot is rescued, then the fog over that place is gone; given all five are rescued, then no fog is left on the map.
 
 ## Open questions
 
