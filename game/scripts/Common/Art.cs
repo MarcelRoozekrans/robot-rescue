@@ -23,16 +23,23 @@ public static class Art
 
     public static Texture2D Room(string roomKey) => Get("rooms/" + roomKey);
 
-    public static Texture2D Parts(string robotKey) => Get("characters/" + PartsName(robotKey) + "-parts");
+    /// <summary>One cut-out part of a robot, by the robot's art name and the part's number on its sheet.</summary>
+    public static Texture2D Part(string artName, int number) => Get($"characters/{artName}/{artName}-part-{number:00}");
 
-    /// <summary>The parts sheet of a robot: Bolt, or one of the five Home Rock robots by their key.</summary>
-    public static string PartsName(string robotKey) => robotKey switch
+    /// <summary>One of Bolt's faces, such as happy, drawn on his empty face screen.</summary>
+    public static Texture2D BoltFace(string face) => Get($"characters/bolt/faces/face-{face}");
+
+    /// <summary>
+    /// The art of a robot: Bolt, or one of the five Home Rock robots by their key. Fog Hollow has two stuck
+    /// robots: the first is robot 5 itself, the second its friend Glim.
+    /// </summary>
+    public static string RobotArtName(string robotKey, int robotIndex = 0) => robotKey switch
     {
-        "robot-1" => "sparky",
-        "robot-2" => "whirr",
-        "robot-3" => "bumble",
-        "robot-4" => "zip",
-        "robot-5" => "clank",
+        "robot-1" => "blink",
+        "robot-2" => "stack",
+        "robot-3" => "pip",
+        "robot-4" => "hook",
+        "robot-5" => robotIndex == 0 ? "hum" : "glim",
         _ => "bolt",
     };
 
