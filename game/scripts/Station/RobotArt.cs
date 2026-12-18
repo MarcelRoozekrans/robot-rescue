@@ -1,99 +1,99 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 namespace RobotRescue;
 
 /// <summary>
-/// Puts a robot together from the parts of its sheet in game/assets/characters: feet or wheel at the
-/// bottom, then the body, then the head. Arms are left off for now. The part rectangles are in the
-/// pixels of the 1024 pixel sheets and were measured by eye.
+/// Puts a robot together from its cut-out parts in game/assets/characters/&lt;robot&gt;: legs, wheels or
+/// treads, body, arms hanging at the shoulders, and head. Each part is placed by the top-left corner of its
+/// picture in one shared space measured in the pixels of the part pictures, in drawing order: a later part
+/// covers an earlier one. Bolt gets a face on his empty face screen.
 /// </summary>
 public static class RobotArt
 {
-    private readonly record struct Part(Rect2 Source, Vector2 Target);
+    private readonly record struct Part(int Number, float X, float Y);
 
-    // Bolt and Sparky share one sheet layout: treads, torso, head.
-    private static readonly Part[] Treads =
-    [
-        new(new Rect2(235, 742, 240, 208), new Vector2(-110, 350)),
-        new(new Rect2(552, 742, 240, 208), new Vector2(140, 350)),
-        new(new Rect2(385, 112, 270, 280), new Vector2(0, 120)),
-        new(new Rect2(75, 85, 265, 295), new Vector2(2, -105)),
-    ];
+    private readonly record struct Face(float X, float Y, float Size);
 
-    private static readonly Part[] Whirr =
-    [
-        new(new Rect2(735, 140, 180, 245), new Vector2(45, 340)),
-        new(new Rect2(385, 112, 270, 280), new Vector2(0, 120)),
-        new(new Rect2(75, 115, 265, 275), new Vector2(2, -95)),
-    ];
-
-    private static readonly Part[] Bumble =
-    [
-        new(new Rect2(262, 748, 190, 195), new Vector2(-15, 360)),
-        new(new Rect2(575, 748, 190, 195), new Vector2(95, 360)),
-        new(new Rect2(385, 110, 270, 295), new Vector2(0, 100)),
-        new(new Rect2(75, 75, 265, 290), new Vector2(2, -130)),
-    ];
-
-    // Zip's legs are drawn squashed to 60 percent of their height so the figure is not too tall.
-    private static readonly Part[] Zip =
-    [
-        new(new Rect2(285, 500, 190, 450), new Vector2(-30, 440)),
-        new(new Rect2(570, 500, 190, 450), new Vector2(125, 440)),
-        new(new Rect2(385, 105, 270, 410), new Vector2(0, 100)),
-        new(new Rect2(75, 95, 260, 275), new Vector2(5, -125)),
-    ];
-
-    private static readonly Part[] Clank =
-    [
-        new(new Rect2(400, 672, 235, 275), new Vector2(30, 340)),
-        new(new Rect2(380, 110, 290, 290), new Vector2(0, 110)),
-        new(new Rect2(80, 115, 255, 270), new Vector2(17, -100)),
-    ];
-
-    private static Part[] Layout(string robotKey) => Art.PartsName(robotKey) switch
+    private static readonly Dictionary<string, Part[]> Rigs = new()
     {
-        "whirr" => Whirr,
-        "bumble" => Bumble,
-        "zip" => Zip,
-        "clank" => Clank,
-        _ => Treads,
+        // Backpack, legs, torso, arms over the shoulder plates, head.
+        ["bolt"] =
+        [
+            new(3, 30, 215), new(8, -20, 480), new(9, 140, 480), new(2, 0, 230),
+            new(4, -75, 285), new(7, -95, 405), new(6, 228, 285), new(5, 222, 405), new(1, -20, 0),
+        ],
+        // Legs, arms, then the round body that is also the head. The lamp (part 2) is not part of the figure.
+        ["blink"] = [new(5, 80, 330), new(6, 170, 330), new(3, -80, 250), new(4, 250, 250), new(1, 0, 0)],
+        ["stack"] = [new(5, -75, 550), new(3, -170, 250), new(4, 330, 250), new(2, 0, 230), new(1, 15, 0)],
+        ["pip"] = [new(5, -45, 200), new(2, -80, 40), new(4, 170, 40), new(3, 0, 0), new(1, -15, -150)],
+        ["hook"] = [new(7, 20, 360), new(8, 120, 360), new(5, -92, 82), new(6, 192, 82), new(2, 0, 0), new(1, 30, -200)],
+        ["hum"] = [new(5, 20, 400), new(6, 180, 400), new(4, -150, 60), new(3, 330, 60), new(2, 0, 0), new(1, 70, -120)],
+        ["glim"] = [new(5, 30, 230), new(6, 95, 230), new(3, -55, 40), new(4, 175, 40), new(2, 0, 0), new(1, -20, -270)],
     };
+
+    /// <summary>Where Bolt's face sits on his head, in the same space as his parts.</summary>
+    private static readonly Face BoltFaceSpot = new(50, 60, 200);
+
+    private sealed record Figure(Part[] Parts, Texture2D[] Textures, Rect2 Bounds);
+
+    private static readonly Dictionary<string, Figure> Figures = [];
 
     /// <summary>
     /// Draws the robot to fit a square of <paramref name="size"/> pixels centred on a point.
-    /// <paramref name="stretch"/> squashes or stretches it up and down, for hops.
-    /// Call from a draw method.
+    /// <paramref name="stretch"/> squashes or stretches it up and down, for hops. <paramref name="robotIndex"/>
+    /// tells the stuck robots of one puzzle apart. Call from a draw method.
     /// </summary>
-    public static void Draw(CanvasItem item, Vector2 center, float size, string robotKey, float stretch = 1f, Color? tint = null)
+    public static void Draw(CanvasItem item, Vector2 center, float size, string robotKey, float stretch = 1f,
+        Color? tint = null, int robotIndex = 0)
     {
-        var parts = Layout(robotKey);
-        var zip = Art.PartsName(robotKey) == "zip";
-        var heights = parts.Select((p, i) => HeightOf(p, zip && i < 2)).ToArray();
-
-        var left = parts.Min(p => p.Target.X);
-        var top = parts.Min(p => p.Target.Y);
-        var right = parts.Max(p => p.Target.X + p.Source.Size.X);
-        var bottom = parts.Select((p, i) => p.Target.Y + heights[i]).Max();
-        var scale = size / Mathf.Max(right - left, bottom - top);
-        var origin = center - new Vector2((right - left) / 2, (bottom - top) / 2) * scale;
-
-        var texture = Art.Parts(robotKey);
+        var artName = Art.RobotArtName(robotKey, robotIndex);
+        var figure = FigureOf(artName);
+        var bounds = figure.Bounds;
+        var scale = size / Mathf.Max(bounds.Size.X, bounds.Size.Y);
         var color = tint ?? Colors.White;
-        for (var i = 0; i < parts.Length; i++)
+
+        // Stretch about the bottom of the figure, so a hop keeps its feet together.
+        var bottomY = center.Y + bounds.Size.Y * scale / 2;
+        Rect2 Place(float x, float y, Vector2 pictureSize)
         {
-            var part = parts[i];
-            var topLeft = origin + (part.Target - new Vector2(left, top)) * scale;
-            var width = part.Source.Size.X * scale;
-            var height = heights[i] * scale;
-            // Stretch about the bottom of the figure, so a hop keeps its feet together.
-            var bottomY = origin.Y + (bottom - top) * scale;
+            var topLeft = center + (new Vector2(x, y) - bounds.GetCenter()) * scale;
             var y0 = bottomY - (bottomY - topLeft.Y) * stretch;
-            var y1 = bottomY - (bottomY - (topLeft.Y + height)) * stretch;
-            item.DrawTextureRectRegion(texture, new Rect2(topLeft.X, y0, width, y1 - y0), part.Source, color);
+            var y1 = bottomY - (bottomY - (topLeft.Y + pictureSize.Y * scale)) * stretch;
+            return new Rect2(topLeft.X, y0, pictureSize.X * scale, y1 - y0);
+        }
+
+        for (var i = 0; i < figure.Parts.Length; i++)
+        {
+            var part = figure.Parts[i];
+            var texture = figure.Textures[i];
+            item.DrawTextureRect(texture, Place(part.X, part.Y, texture.GetSize()), false, color);
+        }
+
+        if (artName == "bolt")
+        {
+            var face = Art.BoltFace("happy");
+            item.DrawTextureRect(face, Place(BoltFaceSpot.X, BoltFaceSpot.Y, new Vector2(BoltFaceSpot.Size, BoltFaceSpot.Size)), false, color);
         }
     }
 
-    private static float HeightOf(Part part, bool squash) => part.Source.Size.Y * (squash ? 0.6f : 1f);
+    private static Figure FigureOf(string artName)
+    {
+        if (Figures.TryGetValue(artName, out var figure))
+        {
+            return figure;
+        }
+
+        var parts = Rigs[artName];
+        var textures = parts.Select(p => Art.Part(artName, p.Number)).ToArray();
+        var bounds = new Rect2(parts[0].X, parts[0].Y, textures[0].GetSize());
+        for (var i = 1; i < parts.Length; i++)
+        {
+            bounds = bounds.Merge(new Rect2(parts[i].X, parts[i].Y, textures[i].GetSize()));
+        }
+        figure = new Figure(parts, textures, bounds);
+        Figures[artName] = figure;
+        return figure;
+    }
 }

@@ -122,7 +122,7 @@ public partial class PuzzleView : Control
         for (var i = 0; i < def.Robots.Length; i++)
         {
             DrawTextureRect(Art.Goal, Tile(def.Robots[i]).Grow(cell * 0.04f), false);
-            DrawRobot(Tile(def.Robots[i]), state.IsRobotRescued(i), line);
+            DrawRobot(Tile(def.Robots[i]), i, state.IsRobotRescued(i), line);
         }
         foreach (var crate in state.Crates)
         {
@@ -180,11 +180,11 @@ public partial class PuzzleView : Control
         }
     }
 
-    private void DrawRobot(Rect2 tile, bool rescued, float line)
+    private void DrawRobot(Rect2 tile, int index, bool rescued, float line)
     {
         var center = tile.GetCenter() + new Vector2(0, -tile.Size.Y * 0.04f);
         // A robot that is still stuck is dimmed. A rescued one is in full colour and has a tick.
-        RobotArt.Draw(this, center, tile.Size.X * 0.98f, RobotKey, 1f, rescued ? Colors.White : new Color(0.55f, 0.6f, 0.7f));
+        RobotArt.Draw(this, center, tile.Size.X * 0.98f, RobotKey, 1f, rescued ? Colors.White : new Color(0.55f, 0.6f, 0.7f), index);
         if (rescued)
         {
             var badge = tile.Position + new Vector2(tile.Size.X * 0.82f, tile.Size.Y * 0.2f);
