@@ -6,15 +6,18 @@ namespace RobotRescue.Core.Puzzles;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item>Bolt moves one square. Walls, the edge of the grid and closed doors block him.</item>
+/// <item>Bolt moves one square. Walls, the edge of the grid, closed doors and fog block him.</item>
 /// <item>Walking into a crate pushes it one square if the square behind it is free: not a wall,
-/// a closed door, another crate, a stuck robot or the edge.</item>
+/// a closed door, fog, a gate, another crate, a stuck robot or the edge.</item>
 /// <item>A button is pressed while Bolt or any crate stands on it.</item>
 /// <item>A door is open while every button of its channel is pressed. A closed door acts as a wall.</item>
 /// <item>A heavy crate can only be pushed while at least one button of its channel is pressed.
 /// It takes a normal crate on a button to do that.</item>
 /// <item>A move that would close a door while Bolt or a crate stands in it does nothing.</item>
 /// <item>Walking onto a stuck robot rescues it. Its square is plain floor afterwards.</item>
+/// <item>Walking onto a gate solves the puzzle. No robot is rescued.</item>
+/// <item>While Bolt or a crate stands on a lamp plate, the fog on the eight squares around it
+/// clears, and stays clear after they move away. Only a reset brings it back.</item>
 /// </list>
 /// </remarks>
 public static class PuzzleRules
@@ -52,6 +55,46 @@ public static class PuzzleRules
         return any;
     }
 
+    /// <summary>True when Bolt stands on a gate, or, in a puzzle without a gate, when every stuck robot is rescued.</summary>
+    public static bool IsSolved(PuzzleDefinition definition, PuzzleState state) =>
+        definition.EndsAtGate
+            ? definition.IsGate(state.Bolt)
+            : state.RescuedCount == definition.Robots.Length;
+
+    /// <summary>True when the square has fog that is not cleared yet.</summary>
+    public static bool IsFoggy(PuzzleDefinition definition, PuzzleState state, Position p)
+    {
+        var fog = definition.FogAt(p);
+        return fog >= 0 && !state.IsFogCleared(fog);
+    }
+
+    /// <summary>Clears the fog around every lamp plate that Bolt or a crate stands on.</summary>
+    public static PuzzleState LightLamps(PuzzleDefinition definition, PuzzleState state)
+    {
+        var cleared = state.ClearedFogMask;
+        foreach (var lamp in definition.Lamps)
+        {
+            if (state.Bolt != lamp && state.CrateAt(lamp) is null)
+            {
+                continue;
+            }
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    var fog = definition.FogAt(new Position(lamp.X + dx, lamp.Y + dy));
+                    if (fog >= 0)
+                    {
+                        cleared |= 1L << fog;
+                    }
+                }
+            }
+        }
+        return cleared == state.ClearedFogMask
+            ? state
+            : new PuzzleState(state.Bolt, state.Crates, state.RescuedMask, cleared);
+    }
+
     public static MoveResult TryMove(PuzzleDefinition definition, PuzzleState state, Direction direction)
     {
         var blocked = new MoveResult(state, MoveOutcome.Blocked, false);
@@ -75,7 +118,8 @@ public static class PuzzleRules
             var beyond = target.Step(direction);
             if (!IsWalkable(definition, state, beyond)
                 || state.CrateAt(beyond) is not null
-                || IsStuckRobot(definition, state, beyond))
+                || IsStuckRobot(definition, state, beyond)
+                || definition.IsGate(beyond))
             {
                 return blocked;
             }
@@ -93,18 +137,18 @@ public static class PuzzleRules
             rescued = true;
         }
 
-        var next = new PuzzleState(target, crates, rescuedMask);
+        var next = LightLamps(definition, new PuzzleState(target, crates, rescuedMask, state.ClearedFogMask));
         if (ClosesDoorOnSomething(definition, next))
         {
             return blocked;
         }
 
-        return new MoveResult(next, outcome, rescued);
+        return new MoveResult(next, outcome, rescued, definition.IsGate(target));
     }
 
     private static bool IsWalkable(PuzzleDefinition definition, PuzzleState state, Position p)
     {
-        if (definition.IsWall(p))
+        if (definition.IsWall(p) || IsFoggy(definition, state, p))
         {
             return false;
         }

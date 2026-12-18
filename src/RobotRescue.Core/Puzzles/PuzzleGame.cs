@@ -15,8 +15,8 @@ public sealed class PuzzleGame
 
     public PuzzleState State { get; private set; }
 
-    /// <summary>True when every stuck robot of the puzzle is rescued.</summary>
-    public bool IsSolved => State.RescuedCount == Definition.Robots.Length;
+    /// <summary>True when Bolt reached the gate, or every stuck robot of the puzzle is rescued.</summary>
+    public bool IsSolved => PuzzleRules.IsSolved(Definition, State);
 
     public MoveResult Move(Direction direction)
     {

@@ -15,4 +15,6 @@ public enum MoveOutcome
 /// <param name="State">The state after the move. The same state as before when the move was blocked.</param>
 /// <param name="Outcome">What the move did.</param>
 /// <param name="RescuedRobot">True when this move reached a stuck robot.</param>
-public readonly record struct MoveResult(PuzzleState State, MoveOutcome Outcome, bool RescuedRobot);
+/// <param name="ReachedGate">True when this move reached a gate.</param>
+public readonly record struct MoveResult(
+    PuzzleState State, MoveOutcome Outcome, bool RescuedRobot, bool ReachedGate = false);
