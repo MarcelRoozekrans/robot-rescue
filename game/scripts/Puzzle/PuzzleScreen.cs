@@ -2,11 +2,13 @@ using Godot;
 using RobotRescue.Core.Levels;
 using RobotRescue.Core.Puzzles;
 using RobotRescue.Core.Solver;
+using RobotRescue.Core.Story;
 
 namespace RobotRescue;
 
 /// <summary>
-/// The puzzle screen. It builds its controls, shows the next puzzle of Home Rock and passes moves,
+/// The puzzle screen. It builds its controls, shows the next puzzle of Home Rock on the picture of its
+/// pair's place, and passes moves,
 /// hints and reset to the core <see cref="PuzzleGame"/>. It has no rules of its own. All texts are
 /// translation keys; Godot translates them and re-translates when the language changes.
 /// </summary>
@@ -18,6 +20,7 @@ public partial class PuzzleScreen : Control
     private int _index;
     private bool _busy;
 
+    private TextureRect _place = null!;
     private PuzzleView _view = null!;
     private Label _instruction = null!;
     private InstructionIcon _icon = null!;
@@ -62,6 +65,7 @@ public partial class PuzzleScreen : Control
         _busy = false;
         _game = new PuzzleGame(_puzzles[index].Definition);
         _view.RobotKey = _puzzles[index].RobotKey;
+        _place.Texture = Art.Optional(Art.PlacePath(HomeRockStory.PlaceOf(_puzzles, index)));
         _view.Show(_game);
         _message.Text = "";
 
@@ -135,6 +139,16 @@ public partial class PuzzleScreen : Control
         var background = new ColorRect { Color = Palette.BgBase };
         background.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(background);
+
+        // The place of the pair fills the screen behind the grid; the grid itself draws on top unchanged.
+        _place = new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _place.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(_place);
 
         var margin = new MarginContainer();
         margin.SetAnchorsPreset(LayoutPreset.FullRect);

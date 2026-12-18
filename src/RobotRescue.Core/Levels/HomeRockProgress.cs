@@ -23,6 +23,32 @@ public static class HomeRockProgress
         return -1;
     }
 
+    /// <summary>
+    /// The five places of the map in play order, each with its robot and its status: rescued, the next one,
+    /// or later. Places are played in order, so only the first place whose robot is not rescued can start.
+    /// </summary>
+    public static IReadOnlyList<PlaceState> Places(IReadOnlyList<NamedPuzzle> puzzles, IEnumerable<string> rescuedRobots)
+    {
+        var rescued = rescuedRobots.ToHashSet();
+        var places = new List<PlaceState>();
+        var nextFound = false;
+        for (var i = 0; i < puzzles.Count; i++)
+        {
+            if (!Story.HomeRockStory.StartsPair(puzzles, i))
+            {
+                continue;
+            }
+
+            var robot = puzzles[i].RobotKey;
+            var status = rescued.Contains(robot) ? PlaceStatus.Rescued
+                : nextFound ? PlaceStatus.Later
+                : PlaceStatus.Next;
+            nextFound |= status == PlaceStatus.Next;
+            places.Add(new PlaceState(Story.HomeRockStory.PlaceOf(puzzles, i), robot, status, i));
+        }
+        return places;
+    }
+
     /// <summary>True when solving this puzzle rescues its robot: no later puzzle belongs to the same robot.</summary>
     public static bool RescuesRobot(IReadOnlyList<NamedPuzzle> puzzles, int index) =>
         index == puzzles.Count - 1 || puzzles[index + 1].RobotKey != puzzles[index].RobotKey;

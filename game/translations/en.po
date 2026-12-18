@@ -40,6 +40,21 @@ msgstr "Zip"
 msgid "robot.robot-5"
 msgstr "Clank"
 
+msgid "place.crash-crater"
+msgstr "Crash Crater"
+
+msgid "place.cargo-field"
+msgstr "Cargo Field"
+
+msgid "place.gate-caves"
+msgstr "Gate Caves"
+
+msgid "place.boulder-ridge"
+msgstr "Boulder Ridge"
+
+msgid "place.fog-hollow"
+msgstr "Fog Hollow"
+
 msgid "station.rescue_next"
 msgstr "Rescue the next robot"
 

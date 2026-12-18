@@ -117,7 +117,7 @@ public class TranslationFileTests
         [.. Regex.Matches(text, @"\{[A-Za-z_]+\}|%[sd]").Select(m => m.Value).Order()];
 
     [Fact]
-    public void Every_station_room_and_every_robot_has_a_name_in_both_languages()
+    public void Every_station_room_robot_and_place_has_a_name_in_both_languages()
     {
         var robots = HomeRockPuzzles.All.Select(p => p.RobotKey).Distinct().ToList();
         Assert.Equal(5, robots.Count);
@@ -132,6 +132,10 @@ public class TranslationFileTests
             foreach (var robot in robots)
             {
                 Assert.True(entries.ContainsKey(TranslationKeys.Robot(robot)), $"{language}: missing {TranslationKeys.Robot(robot)}");
+            }
+            foreach (var place in RobotRescue.Core.Story.HomeRockStory.Places)
+            {
+                Assert.True(entries.ContainsKey(TranslationKeys.Place(place)), $"{language}: missing {TranslationKeys.Place(place)}");
             }
         }
     }
