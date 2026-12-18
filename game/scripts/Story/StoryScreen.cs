@@ -7,8 +7,8 @@ namespace RobotRescue;
 /// <summary>
 /// Shows story pictures full screen, one per tap, without words: the opening, or the place before a pair
 /// of puzzles. Pictures are loaded by path (see <see cref="Art.StoryPath"/> and <see cref="Art.PlacePath"/>),
-/// so a picture can be replaced without a code change. Until a picture is there, a plain placeholder panel
-/// shows instead.
+/// so a picture can be replaced without a code change. Until a picture is there, <see cref="PictureView"/>
+/// shows a plain placeholder instead.
 /// Which pictures to show comes from the core (<see cref="Core.Story.HomeRockStory"/>).
 /// </summary>
 public partial class StoryScreen : Control
@@ -20,8 +20,7 @@ public partial class StoryScreen : Control
     private static Action<SceneTree>? _done;
 
     private int _index;
-    private TextureRect _picture = null!;
-    private Control _placeholder = null!;
+    private PictureView _picture = null!;
     private bool _finished;
 
     /// <summary>Opens the story screen with the pictures at these paths. <paramref name="done"/> runs after the last tap or a skip.</summary>
@@ -64,9 +63,7 @@ public partial class StoryScreen : Control
             return;
         }
 
-        var texture = Art.Optional(_pictures[_index]);
-        _picture.Texture = texture;
-        _placeholder.Visible = texture is null;
+        _picture.Texture = Art.Optional(_pictures[_index]);
     }
 
     private void Finish()
@@ -85,20 +82,7 @@ public partial class StoryScreen : Control
     {
         MouseFilter = MouseFilterEnum.Stop;
 
-        var background = new ColorRect { Color = Palette.BgDeep, MouseFilter = MouseFilterEnum.Ignore };
-        background.SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(background);
-
-        _placeholder = new PlaceholderPicture { MouseFilter = MouseFilterEnum.Ignore };
-        _placeholder.SetAnchorsPreset(LayoutPreset.FullRect);
-        AddChild(_placeholder);
-
-        _picture = new TextureRect
-        {
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-            MouseFilter = MouseFilterEnum.Ignore,
-        };
+        _picture = new PictureView { MouseFilter = MouseFilterEnum.Ignore };
         _picture.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(_picture);
 
@@ -113,19 +97,6 @@ public partial class StoryScreen : Control
             skip.OffsetBottom = 32 + 120;
             skip.Pressed += Finish;
             AddChild(skip);
-        }
-    }
-
-    /// <summary>Stands in for a story picture that is not in assets/story yet: a glow on a dark sky, no text.</summary>
-    private partial class PlaceholderPicture : Control
-    {
-        public override void _Draw()
-        {
-            var c = Size / 2;
-            var r = Mathf.Min(Size.X, Size.Y) * 0.18f;
-            DrawCircle(c, r * 1.6f, Palette.Spark with { A = 0.25f });
-            DrawCircle(c, r, Palette.Spark);
-            DrawArc(c, r, 0, Mathf.Tau, 48, Palette.Outline, 6f);
         }
     }
 }

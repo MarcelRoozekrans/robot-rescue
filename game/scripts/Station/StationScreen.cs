@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using RobotRescue.Core.Levels;
 
 namespace RobotRescue;
 
@@ -7,7 +8,8 @@ namespace RobotRescue;
 /// The station: the screen the game opens on. On the very first start it hands over to the opening
 /// pictures first. It shows the five rooms of the station as the
 /// core <see cref="RobotRescue.Core.Station.HomeStation"/> reports them, plays the opening of a newly
-/// opened room, the tap animation of a robot and, once, the celebration after the fifth robot.
+/// opened room, the tap animation of a robot and, once, the celebration after the fifth robot. Tapping a
+/// room's sign shows the place where its robot was found, large, until the next tap.
 /// It has no rules of its own. All texts are translation keys.
 /// </summary>
 public partial class StationScreen : Control
@@ -32,9 +34,11 @@ public partial class StationScreen : Control
     {
         var station = GameSession.Station;
         var rooms = station.Rooms;
+        var placeOf = HomeRockProgress.Places(HomeRockPuzzles.All, station.RescuedRobots).ToDictionary(p => p.RobotKey, p => p.Key);
         for (var i = 0; i < _cards.Length; i++)
         {
-            _cards[i].Setup(rooms[i].Key, rooms[i].RobotKey);
+            var robot = rooms[i].RobotKey;
+            _cards[i].Setup(rooms[i].Key, robot, robot is not null && placeOf.TryGetValue(robot, out var place) ? place : null);
         }
         _rescue.Visible = !station.IsComplete;
 
@@ -44,7 +48,7 @@ public partial class StationScreen : Control
         {
             var robot = rooms.First(r => r.Key == newRoom).RobotKey!;
             card.ShowClosed();
-            GetTree().CreateTimer(0.6).Timeout += () => card.PlayOpening(robot);
+            GetTree().CreateTimer(0.6).Timeout += () => card.PlayOpening(robot, placeOf[robot]);
             delay = 2.2;
         }
 
@@ -74,6 +78,22 @@ public partial class StationScreen : Control
         }
         GetTree().CreateTimer(2.2).Timeout += () => _cards.First(c => c.RoomKey == "lookout-tower").ShowLockedPlanet();
         _rescue.Visible = false;
+    }
+
+    /// <summary>The place picture over the whole screen; one tap anywhere closes it.</summary>
+    private void ShowPlace(string placeKey)
+    {
+        var picture = new PictureView { Texture = Art.Optional(Art.PlacePath(placeKey)), MouseFilter = MouseFilterEnum.Stop };
+        picture.SetAnchorsPreset(LayoutPreset.FullRect);
+        picture.GuiInput += @event =>
+        {
+            if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+            {
+                picture.AcceptEvent();
+                picture.QueueFree();
+            }
+        };
+        AddChild(picture);
     }
 
     private void ShowCompleteStation()
@@ -126,6 +146,7 @@ public partial class StationScreen : Control
         _cards = [.. Core.Station.StationRooms.Order.Select(_ => new RoomCard())];
         foreach (var card in _cards)
         {
+            card.SignTapped += ShowPlace;
             column.AddChild(card);
         }
 
