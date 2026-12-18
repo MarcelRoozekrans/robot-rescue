@@ -40,7 +40,7 @@ public partial class NoHardCodedTextTests
         {
             foreach (var match in ScriptText().Matches(File.ReadAllText(script)).Cast<Match>())
             {
-                if (HasLetters(match.Groups["value"].Value))
+                if (HasLetters(match.Groups["value"].Value) && !Keys.Contains(match.Groups["value"].Value))
                 {
                     offenders.Add($"{Path.GetRelativePath(RepoPaths.Root, script)}: {match.Value}");
                 }

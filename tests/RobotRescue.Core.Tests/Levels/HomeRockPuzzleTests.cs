@@ -83,7 +83,7 @@ public class HomeRockPuzzleTests
     {
         for (var i = 1; i < Puzzles.Count; i++)
         {
-            var added = Elements.Of(Puzzles[i].Definition).Except(Elements.Of(Puzzles[i - 1].Definition)).ToList();
+            var added = PuzzleElements.Of(Puzzles[i].Definition).Except(PuzzleElements.Of(Puzzles[i - 1].Definition)).ToList();
 
             Assert.True(
                 added.Count <= 1,
@@ -94,40 +94,40 @@ public class HomeRockPuzzleTests
     [Fact]
     public void The_first_puzzle_has_no_crates_doors_or_second_robot()
     {
-        Assert.Empty(Elements.Of(Puzzles[0].Definition));
+        Assert.Empty(PuzzleElements.Of(Puzzles[0].Definition));
     }
 
     [Fact]
     public void The_four_elements_are_each_introduced_once_in_order()
     {
-        var introduced = new List<Element>();
-        var seen = new HashSet<Element>();
+        var introduced = new List<PuzzleElement>();
+        var seen = new HashSet<PuzzleElement>();
         foreach (var puzzle in Puzzles)
         {
-            foreach (var element in Elements.Of(puzzle.Definition).Where(seen.Add))
+            foreach (var element in PuzzleElements.Of(puzzle.Definition).Where(seen.Add))
             {
                 introduced.Add(element);
             }
         }
 
-        Assert.Equal([Element.Crate, Element.Door, Element.HeavyCrate, Element.SecondRobot], introduced);
+        Assert.Equal([PuzzleElement.Crate, PuzzleElement.Door, PuzzleElement.HeavyCrate, PuzzleElement.SecondRobot], introduced);
     }
 
     [Fact]
     public void The_shortest_solution_of_a_puzzle_uses_the_element_it_introduces()
     {
-        var seen = new HashSet<Element>();
+        var seen = new HashSet<PuzzleElement>();
         foreach (var puzzle in Puzzles)
         {
             var usage = Usage.Of(puzzle.Definition);
-            foreach (var element in Elements.Of(puzzle.Definition).Where(seen.Add))
+            foreach (var element in PuzzleElements.Of(puzzle.Definition).Where(seen.Add))
             {
                 var used = element switch
                 {
-                    Element.Crate => usage.Pushes > 0,
-                    Element.Door => usage.DoorSquaresWalked > 0,
-                    Element.HeavyCrate => usage.HeavyPushes > 0,
-                    Element.SecondRobot => puzzle.Definition.Robots.Length >= 2,
+                    PuzzleElement.Crate => usage.Pushes > 0,
+                    PuzzleElement.Door => usage.DoorSquaresWalked > 0,
+                    PuzzleElement.HeavyCrate => usage.HeavyPushes > 0,
+                    PuzzleElement.SecondRobot => puzzle.Definition.Robots.Length >= 2,
                     _ => false,
                 };
                 Assert.True(used, $"{puzzle.Name} introduces {element} but its shortest solution does not need it.");
@@ -163,27 +163,6 @@ public class HomeRockPuzzleTests
             using var doc = System.Text.Json.JsonDocument.Parse(f.Json);
             return (f.FileName, doc.RootElement.GetProperty("rows").EnumerateArray().Select(r => r.GetString()!).ToArray());
         });
-}
-
-internal enum Element
-{
-    Crate,
-    Door,
-    HeavyCrate,
-    SecondRobot,
-}
-
-internal static class Elements
-{
-    public static HashSet<Element> Of(PuzzleDefinition def)
-    {
-        var set = new HashSet<Element>();
-        if (def.StartCrates.Length > 0) set.Add(Element.Crate);
-        if (def.Doors.Length > 0) set.Add(Element.Door);
-        if (def.StartCrates.Any(c => c.IsHeavy)) set.Add(Element.HeavyCrate);
-        if (def.Robots.Length >= 2) set.Add(Element.SecondRobot);
-        return set;
-    }
 }
 
 internal readonly record struct Usage(int Pushes, int HeavyPushes, int DoorSquaresWalked)

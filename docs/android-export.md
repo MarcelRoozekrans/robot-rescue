@@ -42,7 +42,7 @@ How to export the Godot project in `game/` to an APK and run it on an Android ph
    adb shell monkey -p nl.robotrescue.game -c android.intent.category.LAUNCHER 1
    ```
 
-The spike scene shows a counter; every tap raises it by one and flips the background between light blue-grey and green.
+The spike scene was a counter that went up on every tap. It has been replaced by the puzzle screen; the export steps did not change.
 
 ## Things that were needed
 
