@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Robot Rescue"
-run/main_scene="res://main.tscn"
+run/main_scene="res://scenes/Puzzle/PuzzleScreen.tscn"
 config/icon="res://icon.svg"
 config/features=PackedStringArray("4.7", "C#", "Mobile")
 
@@ -24,9 +24,6 @@ window/handheld/orientation=1
 
 project/assembly_name="RobotRescue"
 
-[input_devices]
-
-pointing/emulate_mouse_from_touch=false
 
 [internationalization]
 
