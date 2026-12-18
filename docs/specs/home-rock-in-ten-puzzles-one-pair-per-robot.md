@@ -46,25 +46,25 @@ Out:
 1A:      1B:       2A:       2B:
   @..      .....     ..#..     ..#....
   .#.      #..#.     #....     ..$#.R.
-  ..G      @..#R     @$..G     ..#$#..
+  ..>      @..#R     @$..>     ..#$#..
            ##..#               ...@.#.
                                ..#...$
                                .......
 3A:      3B:       4A:       4B:
-  1..aG    .R.#...   .A.@#     ..R.#$.
-  ..#..    ...#.##   G$.$.     #.##...
+  1..a>    .R.#...   .A.@#     ..R.#$.
+  ..#..    ...#.##   >$.$.     #.##...
   ...#.    .##@#..   #....     ...#..$
   $...#    $..$..#   .#..1     ....A@1
   ..@$.    a....1.             ....#..
 5A:        5B:
-  ...f..     .f.f.#f
-  ff....     .fRa.@.
-  G.f@$f     #$ff.Rf
-  .f.fL.     1.$f...
-  ......     .#..L..
+  ...~..     .~.~.#~
+  ~~....     .~Ra.@.
+  >.~@$~     #$~~.R~
+  .~.~*.     1.$~...
+  ......     .#..*..
 ```
 
-Legend: `@` Bolt, `R` stuck robot, `G` gate (new), `$` crate, `A` heavy crate (moves while button `1` is pressed), `1` and `2` buttons, `a` and `b` doors (open while every button of the same number is pressed), `f` fog (blocks Bolt and crates), `L` lamp plate (while Bolt or a crate stands on it, the fog on the eight squares around it clears for good), `#` wall, `.` floor. The moves and the last column were measured with a solver that follows the game's rules.
+Legend: `@` Bolt, `R` stuck robot, `>` gate (new), `$` crate, `A` heavy crate (moves while button `1` is pressed), `1` and `2` buttons, `a` and `b` doors (open while every button of the same number is pressed), `~` fog (blocks Bolt and crates), `*` lamp plate (while Bolt or a crate stands on it, the fog on the eight squares around it clears for good), `#` wall, `.` floor. The new tiles use symbols that do not clash with doors `a` to `i` and heavy crates `A` to `I` (Marcel, 2026-12-18). The moves and the last column were measured with a solver that follows the game's rules.
 
 ## Acceptance criteria
 

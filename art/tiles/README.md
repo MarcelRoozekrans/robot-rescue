@@ -14,14 +14,13 @@ all other pieces have a transparent background and are drawn on top of `floor.pn
 | `door-open.png` | `a` to `i` | Slab slid into the left edge, the square is free |
 | `button-up.png` | `1` to `9` | Raised floor button |
 | `button-pressed.png` | `1` to `9` | Button pushed in, ring glowing |
-| `gate.png` | `G` (planned, #40) | Green ring with an arrow, the goal of the first puzzle of a pair |
-| `fog.png` | `f` (planned, #40) | Fog that blocks Bolt and crates |
-| `lamp-unlit.png` | `L` (planned, #40) | Lamp plate before Bolt or a crate stands on it |
-| `lamp-lit.png` | `L` (planned, #40) | Lamp plate glowing, clears the fog around it |
+| `gate.png` | `>` (planned, #40) | Green ring with an arrow, the goal of the first puzzle of a pair |
+| `fog.png` | `~` (planned, #40) | Fog that blocks Bolt and crates |
+| `lamp-unlit.png` | `*` (planned, #40) | Lamp plate before Bolt or a crate stands on it |
+| `lamp-lit.png` | `*` (planned, #40) | Lamp plate glowing, clears the fog around it |
 
-Gate, fog and lamp plates are not in the level format yet; #40 adds them. Today the parser reads
-`a` to `i` as doors and `A` to `I` as heavy crates, so the planned `f` and `G` clash with door `f`
-and heavy crate `G`; #40 has to settle the symbols before these tiles can be used.
+Gate, fog and lamp plates are not in the level format yet; #40 adds them. Their symbols `>`, `~` and `*`
+were chosen so they do not clash with doors `a` to `i` and heavy crates `A` to `I`.
 
 The colour of a door, button or heavy crate per channel is not in these images; the game tints
 or marks them. Known weak spot: the floor's cracks form a faint ring pattern when many floor
