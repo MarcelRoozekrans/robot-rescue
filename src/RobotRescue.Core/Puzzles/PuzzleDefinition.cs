@@ -33,6 +33,7 @@ public sealed class PuzzleDefinition
         BoltStart = boltStart;
         StartCrates = startCrates;
         Robots = robots;
+        Doors = [.. AllPositions().Where(p => doors[p.X, p.Y] != 0)];
         StartState = new PuzzleState(boltStart, startCrates, 0);
     }
 
@@ -47,7 +48,21 @@ public sealed class PuzzleDefinition
     /// <summary>The squares of the stuck robots. The index in this list is the robot's number.</summary>
     public ImmutableArray<Position> Robots { get; }
 
+    /// <summary>The squares with a door.</summary>
+    public ImmutableArray<Position> Doors { get; }
+
     public PuzzleState StartState { get; }
+
+    private IEnumerable<Position> AllPositions()
+    {
+        for (var y = 0; y < Height; y++)
+        {
+            for (var x = 0; x < Width; x++)
+            {
+                yield return new Position(x, y);
+            }
+        }
+    }
 
     public int RobotAt(Position position) => Robots.IndexOf(position);
 

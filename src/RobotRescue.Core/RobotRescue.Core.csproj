@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Levels/HomeRock/*.json" LogicalName="Levels/HomeRock/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>
