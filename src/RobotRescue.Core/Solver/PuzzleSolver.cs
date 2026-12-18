@@ -2,7 +2,7 @@ using RobotRescue.Core.Puzzles;
 
 namespace RobotRescue.Core.Solver;
 
-/// <param name="IsSolvable">False when no sequence of moves rescues every robot.</param>
+/// <param name="IsSolvable">False when no sequence of moves solves the puzzle.</param>
 /// <param name="Moves">A shortest sequence of moves. Empty when already solved or not solvable.</param>
 public sealed record SolveResult(bool IsSolvable, IReadOnlyList<Direction> Moves);
 
@@ -20,8 +20,7 @@ public static class PuzzleSolver
 
     public static SolveResult Solve(PuzzleDefinition definition, PuzzleState start)
     {
-        var goal = definition.Robots.Length;
-        if (start.RescuedCount == goal)
+        if (PuzzleRules.IsSolved(definition, start))
         {
             return new SolveResult(true, []);
         }
@@ -43,7 +42,7 @@ public static class PuzzleSolver
                 }
 
                 cameFrom[result.State] = (current, direction);
-                if (result.State.RescuedCount == goal)
+                if (PuzzleRules.IsSolved(definition, result.State))
                 {
                     return new SolveResult(true, PathTo(result.State, cameFrom));
                 }
