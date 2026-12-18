@@ -61,6 +61,7 @@ public partial class PuzzleScreen : Control
         _index = index;
         _busy = false;
         _game = new PuzzleGame(_puzzles[index].Definition);
+        _view.RobotKey = _puzzles[index].RobotKey;
         _view.Show(_game);
         _message.Text = "";
 

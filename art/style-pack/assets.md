@@ -21,6 +21,7 @@
 | 2026-12-18 | game/assets/rooms/lookout-tower.png | room | Lookout tower: panoramic window with a pale moon, telescope, console | Nano Banana 3 | bolt-parts.png, style only | Passed. Night sky is slightly soft, accepted for placeholder art. The pale moon stands for Frost Moon. See prompt D. |
 | 2026-12-18 | game/assets/rooms/repair-bay.png | room | Repair bay: workbench, pegboard, gears, tool cart | Nano Banana 3 | bolt-parts.png, style only | Passed. Tools only, nothing weapon-like. See prompt D. |
 | 2026-12-18 | game/assets/effects/spark-shard.png | effect | Spark shard with a flat glow halo | Nano Banana 3 | bolt-parts.png, style only | Passed with a note: three facet tones instead of one, and the halo is a hard-edged disc. See prompt E. |
+| 2026-12-18 | game/assets/effects/spark-shard-crystal.png | effect, derived | The crystal of the Spark shard without its halo | none, made from spark-shard.png | spark-shard.png | Not generated: the halo was removed by flood fill up to the dark outline, so the game can show the shard dull before it lights up. |
 
 ## Prompts
 

@@ -4,8 +4,8 @@ using Godot;
 namespace RobotRescue;
 
 /// <summary>
-/// One room of the station: closed with a lock, or open with its robot and its name. It plays
-/// the opening moment, the tap animation and the cheer. Placeholder art.
+/// One room of the station: closed with a lock, or open with its room scene, its robot and its names.
+/// It plays the opening moment, the tap animation and the cheer. Placeholder art.
 /// </summary>
 public partial class RoomCard : Control
 {
@@ -32,11 +32,13 @@ public partial class RoomCard : Control
         CustomMinimumSize = new Vector2(0, 220);
         SizeFlagsVertical = SizeFlags.ExpandFill;
 
-        _name = MakeLabel(56, new Vector2(300, 30));
-        _robotName = MakeLabel(40, new Vector2(300, 110));
-        _planet = MakeLabel(40, new Vector2(300, 150));
+        _name = MakeLabel();
+        _robotName = MakeLabel();
+        _planet = MakeLabel();
         _planet.Text = "station.next_planet_locked";
         _planet.Visible = false;
+        Resized += Layout;
+        Layout();
         ApplyState();
     }
 
@@ -99,14 +101,38 @@ public partial class RoomCard : Control
     public override void _GuiInput(InputEvent @event)
     {
         if (_open && _cover <= 0f && @event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click
-            && RobotRect().HasPoint(click.Position))
+            && RoomRect().HasPoint(click.Position))
         {
             Hop();
             RobotTapped?.Invoke();
         }
     }
 
-    private Rect2 RobotRect() => new(0, 0, Mathf.Min(300, Size.X * 0.32f), Size.Y);
+    /// <summary>The room scene fills the card from the right, at its own proportions of 3 to 2.</summary>
+    private Rect2 RoomRect()
+    {
+        var height = Size.Y - 8;
+        var width = Mathf.Min(height * 1.5f, Size.X * 0.62f);
+        height = width / 1.5f;
+        return new Rect2(Size.X - width - 4, (Size.Y - height) / 2, width, height);
+    }
+
+    private void Layout()
+    {
+        var room = RoomRect();
+        var textWidth = Mathf.Max(40f, room.Position.X - 24f);
+        var height = Size.Y;
+        Place(_name, 24, height * 0.2f, textWidth, Mathf.Clamp(height * 0.15f, 16, 64));
+        Place(_robotName, 24, height * 0.2f + height * 0.2f, textWidth, Mathf.Clamp(height * 0.1f, 12, 44));
+        Place(_planet, 24, height * 0.2f + height * 0.34f, textWidth, Mathf.Clamp(height * 0.085f, 11, 38));
+    }
+
+    private static void Place(Label label, float x, float y, float width, float fontSize)
+    {
+        label.Position = new Vector2(x, y);
+        label.Size = new Vector2(width, fontSize * 1.4f);
+        label.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(fontSize));
+    }
 
     private void ApplyState()
     {
@@ -121,10 +147,9 @@ public partial class RoomCard : Control
         QueueRedraw();
     }
 
-    private Label MakeLabel(int fontSize, Vector2 position)
+    private Label MakeLabel()
     {
-        var label = new Label { Position = position, Size = new Vector2(600, 70), MouseFilter = MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", fontSize);
+        var label = new Label { MouseFilter = MouseFilterEnum.Ignore, ClipText = true };
         label.AddThemeColorOverride("font_color", Palette.Outline);
         AddChild(label);
         return label;
@@ -136,27 +161,34 @@ public partial class RoomCard : Control
         _name.Modulate = fade;
         _robotName.Modulate = fade;
         _planet.Modulate = fade;
+
         var rect = new Rect2(Vector2.Zero, Size).Grow(-4);
         DrawRect(rect, Palette.BgBase.Lightened(0.35f));
-        DrawRect(new Rect2(rect.Position + new Vector2(0, rect.Size.Y * 0.78f), new Vector2(rect.Size.X, rect.Size.Y * 0.22f)), Palette.BgDeep.Lerp(Palette.BgBase, 0.55f));
+        DrawRect(rect, Palette.Outline, false, 5f);
 
-        if (_open && _robotKey is not null)
+        var room = RoomRect();
+        if (_roomKey != "")
         {
-            var size = Mathf.Min(rect.Size.Y * 0.8f, 200f);
-            var floorY = rect.Position.Y + rect.Size.Y * 0.8f;
-            var hop = Mathf.Sin(_hop * Mathf.Pi) * rect.Size.Y * 0.25f;
-            var squash = 1f + 0.08f * Mathf.Sin(_hop * Mathf.Pi * 2);
-            var center = new Vector2(150, floorY - size * 0.45f - hop);
-            RobotArt.Draw(this, center, size * _pop, RobotArt.VariantOf(_robotKey), squash);
+            DrawTextureRect(Art.Room(_roomKey), room, false, _open ? Colors.White : new Color(0.16f, 0.2f, 0.27f));
+        }
+
+        if (_open && _robotKey is not null && _cover < 1f)
+        {
+            var size = room.Size.Y * 0.62f;
+            var feet = room.Position + new Vector2(room.Size.X * 0.5f, room.Size.Y * 0.8f);
+            var hop = Mathf.Sin(_hop * Mathf.Pi) * room.Size.Y * 0.22f;
+            var stretch = 1f + 0.06f * Mathf.Sin(_hop * Mathf.Pi * 2);
+            var scaled = size * _pop;
+            RobotArt.Draw(this, feet + new Vector2(0, -size / 2 - hop), scaled, _robotKey, stretch);
         }
 
         if (_cover > 0f)
         {
             var closed = new Rect2(rect.Position, new Vector2(rect.Size.X, rect.Size.Y * _cover));
-            DrawRect(closed, Palette.BgDeep);
+            DrawRect(closed, new Color(Palette.BgDeep, _open ? 1f : 0.55f));
             if (_cover > 0.4f)
             {
-                DrawLock(closed.GetCenter() + new Vector2(0, -rect.Size.Y * 0.12f), rect.Size.Y * 0.28f);
+                DrawLock(room.GetCenter() + new Vector2(0, -rect.Size.Y * 0.06f), rect.Size.Y * 0.28f);
             }
         }
         DrawRect(rect, Palette.Outline, false, 5f);
@@ -165,7 +197,7 @@ public partial class RoomCard : Control
     private void DrawLock(Vector2 center, float size)
     {
         var body = new Rect2(center + new Vector2(-size / 2, 0), new Vector2(size, size * 0.75f));
-        DrawArc(center + new Vector2(0, 0), size * 0.32f, Mathf.Pi, Mathf.Tau, 16, Palette.BgBase, 7f);
+        DrawArc(center, size * 0.32f, Mathf.Pi, Mathf.Tau, 16, Palette.BgBase, 7f);
         DrawRect(body, Palette.BgBase);
         DrawRect(body, Palette.Outline, false, 4f);
         DrawCircle(body.GetCenter(), size * 0.08f, Palette.Outline);
