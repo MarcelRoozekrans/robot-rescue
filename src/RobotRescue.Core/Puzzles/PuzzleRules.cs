@@ -68,6 +68,41 @@ public static class PuzzleRules
         return fog >= 0 && !state.IsFogCleared(fog);
     }
 
+    /// <summary>
+    /// True when a lamp plate shows lit: while Bolt or a crate stands on it, and for good once it has cleared
+    /// the fog around it. A lamp plate with no fog around it is lit only while something stands on it.
+    /// </summary>
+    public static bool IsLampLit(PuzzleDefinition definition, PuzzleState state, Position lamp)
+    {
+        if (!definition.IsLamp(lamp))
+        {
+            return false;
+        }
+        if (state.Bolt == lamp || state.CrateAt(lamp) is not null)
+        {
+            return true;
+        }
+
+        var anyFog = false;
+        for (var dy = -1; dy <= 1; dy++)
+        {
+            for (var dx = -1; dx <= 1; dx++)
+            {
+                var fog = definition.FogAt(new Position(lamp.X + dx, lamp.Y + dy));
+                if (fog < 0)
+                {
+                    continue;
+                }
+                anyFog = true;
+                if (!state.IsFogCleared(fog))
+                {
+                    return false;
+                }
+            }
+        }
+        return anyFog;
+    }
+
     /// <summary>Clears the fog around every lamp plate that Bolt or a crate stands on.</summary>
     public static PuzzleState LightLamps(PuzzleDefinition definition, PuzzleState state)
     {

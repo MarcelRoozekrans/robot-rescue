@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bls4fxm8qxjfg"
-path="res://.godot/imported/crate.png-64e12e936c8237c7a47839a15aef7577.ctex"
+uid="uid://bc4xpi1lcpik6"
+path="res://.godot/imported/lamp-unlit.png-64086836e81f1ff8768eba0d6521a9c5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/props/crate.png"
-dest_files=["res://.godot/imported/crate.png-64e12e936c8237c7a47839a15aef7577.ctex"]
+source_file="res://assets/tiles/lamp-unlit.png"
+dest_files=["res://.godot/imported/lamp-unlit.png-64086836e81f1ff8768eba0d6521a9c5.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
