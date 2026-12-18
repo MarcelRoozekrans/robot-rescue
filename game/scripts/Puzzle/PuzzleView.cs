@@ -98,30 +98,42 @@ public partial class PuzzleView : Control
             {
                 var p = new Position(x, y);
                 var tile = Tile(p);
-                DrawRect(tile, Palette.BgBase);
-                DrawRect(tile, Palette.BgDeep.Lerp(Palette.BgBase, 0.7f), false, 1f);
+                // Floor and wall fill the cell; every other piece is drawn on top of the floor.
                 if (def.IsWall(p))
                 {
-                    DrawTextureRect(Art.Wall, tile.Grow(cell * 0.04f), false);
+                    DrawTextureRect(Art.Tile("wall"), tile, false);
                     continue;
                 }
+                DrawTextureRect(Art.Tile("floor"), tile, false);
 
                 var buttonChannel = def.ButtonChannelAt(p);
                 if (buttonChannel != 0)
                 {
-                    DrawButton(tile, buttonChannel, PuzzleRules.IsButtonPressed(def, state, buttonChannel), line);
+                    var pressed = PuzzleRules.IsButtonPressed(def, state, buttonChannel);
+                    DrawTextureRect(Art.Tile(pressed ? "button-pressed" : "button-up"), tile, false);
+                    DrawDots(tile, buttonChannel, tile.Position.Y + tile.Size.Y * 0.86f, Palette.Outline);
                 }
                 var doorChannel = def.DoorChannelAt(p);
                 if (doorChannel != 0)
                 {
-                    DrawDoor(tile, doorChannel, _game.IsDoorOpen(p), line);
+                    var open = _game.IsDoorOpen(p);
+                    DrawTextureRect(Art.Tile(open ? "door-open" : "door-closed"), tile, false);
+                    DrawDots(tile, doorChannel, tile.Position.Y + tile.Size.Y * 0.14f, open ? Palette.Outline : Palette.BgBase);
+                }
+                if (def.IsGate(p))
+                {
+                    DrawTextureRect(Art.Tile("gate"), tile, false);
+                }
+                if (def.IsLamp(p))
+                {
+                    DrawTextureRect(Art.Tile(PuzzleRules.IsLampLit(def, state, p) ? "lamp-lit" : "lamp-unlit"), tile, false);
                 }
             }
         }
 
         for (var i = 0; i < def.Robots.Length; i++)
         {
-            DrawTextureRect(Art.Goal, Tile(def.Robots[i]).Grow(cell * 0.04f), false);
+            DrawTextureRect(Art.Goal, Tile(def.Robots[i]), false);
             DrawRobot(Tile(def.Robots[i]), i, state.IsRobotRescued(i), line);
         }
         foreach (var crate in state.Crates)
@@ -130,50 +142,24 @@ public partial class PuzzleView : Control
         }
         DrawBolt(Tile(state.Bolt));
 
+        // Fog lies over everything on its square until a lamp clears it.
+        foreach (var fog in def.Fog)
+        {
+            if (PuzzleRules.IsFoggy(def, state, fog))
+            {
+                DrawTextureRect(Art.Tile("fog"), Tile(fog), false);
+            }
+        }
+
         if (_hint is { } hint)
         {
             DrawHintArrow(Tile(state.Bolt), hint, line);
         }
     }
 
-    private void DrawButton(Rect2 tile, int channel, bool pressed, float line)
-    {
-        var center = tile.GetCenter();
-        var radius = tile.Size.X * 0.26f;
-        DrawCircle(center, radius, pressed ? Palette.RescueGreen : Palette.BgBase.Darkened(0.1f));
-        DrawArc(center, radius, 0, Mathf.Tau, 32, Palette.Outline, line);
-        if (pressed)
-        {
-            DrawCircle(center, radius * 0.45f, Palette.Outline);
-        }
-        DrawDots(tile, channel, tile.Position.Y + tile.Size.Y * 0.84f, Palette.Outline);
-    }
-
-    private void DrawDoor(Rect2 tile, int channel, bool open, float line)
-    {
-        var body = tile.Grow(-tile.Size.X * 0.08f);
-        if (open)
-        {
-            DrawRect(body, Palette.RescueGreen, false, line);
-            DrawRect(new Rect2(body.Position, new Vector2(body.Size.X * 0.14f, body.Size.Y)), Palette.BgDeep);
-            DrawRect(new Rect2(body.Position + new Vector2(body.Size.X * 0.86f, 0), new Vector2(body.Size.X * 0.14f, body.Size.Y)), Palette.BgDeep);
-        }
-        else
-        {
-            DrawRect(body, Palette.BgDeep);
-            DrawRect(body, Palette.Outline, false, line);
-            for (var i = 1; i <= 3; i++)
-            {
-                var y = body.Position.Y + body.Size.Y * i / 4f;
-                DrawLine(new Vector2(body.Position.X, y), new Vector2(body.End.X, y), Palette.Outline, line);
-            }
-        }
-        DrawDots(tile, channel, tile.Position.Y + tile.Size.Y * 0.14f, open ? Palette.Outline : Palette.BgBase);
-    }
-
     private void DrawCrate(Rect2 tile, Crate crate)
     {
-        DrawTextureRect(crate.IsHeavy ? Art.HeavyCrate : Art.Crate, tile.Grow(tile.Size.X * 0.02f), false);
+        DrawTextureRect(Art.Tile(crate.IsHeavy ? "heavy-crate" : "crate"), tile, false);
         if (crate.IsHeavy)
         {
             DrawDots(tile, crate.HeavyChannel, tile.Position.Y + tile.Size.Y * 0.5f, Palette.Spark);

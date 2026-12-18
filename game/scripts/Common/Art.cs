@@ -8,11 +8,8 @@ public static class Art
 {
     private static readonly Dictionary<string, Texture2D> Cache = [];
 
-    public static Texture2D Crate => Get("props/crate");
-
-    public static Texture2D HeavyCrate => Get("props/heavy-crate");
-
-    public static Texture2D Wall => Get("tiles/wall");
+    /// <summary>A puzzle piece seen from above, by its file name in assets/tiles, such as floor, door-open or lamp-lit.</summary>
+    public static Texture2D Tile(string name) => Get("tiles/" + name);
 
     public static Texture2D Goal => Get("tiles/goal");
 
