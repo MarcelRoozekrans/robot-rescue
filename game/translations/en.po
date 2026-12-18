@@ -49,6 +49,12 @@ msgstr "All robots are safe!"
 msgid "station.next_planet_locked"
 msgstr "Frost Moon: locked"
 
+msgid "station.watch_story"
+msgstr "Story"
+
+msgid "story.skip"
+msgstr "Skip"
+
 msgid "puzzle.hint"
 msgstr "Hint"
 

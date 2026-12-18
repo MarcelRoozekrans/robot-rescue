@@ -4,7 +4,8 @@ using Godot;
 namespace RobotRescue;
 
 /// <summary>
-/// The station: the screen the game opens on. It shows the five rooms of the station as the
+/// The station: the screen the game opens on. On the very first start it hands over to the opening
+/// pictures first. It shows the five rooms of the station as the
 /// core <see cref="RobotRescue.Core.Station.HomeStation"/> reports them, plays the opening of a newly
 /// opened room, the tap animation of a robot and, once, the celebration after the fifth robot.
 /// It has no rules of its own. All texts are translation keys.
@@ -18,6 +19,11 @@ public partial class StationScreen : Control
 
     public override void _Ready()
     {
+        if (!GameSession.Station.OpeningSeen)
+        {
+            Callable.From(() => Navigation.ShowOpening(GetTree())).CallDeferred();
+            return;
+        }
         Build();
         Populate();
     }
@@ -100,6 +106,11 @@ public partial class StationScreen : Control
         title.AddThemeFontSizeOverride("font_size", 64);
         title.AddThemeColorOverride("font_color", Palette.Outline);
         top.AddChild(title);
+        var story = new Button { Text = "station.watch_story", CustomMinimumSize = new Vector2(0, 110) };
+        story.AddThemeFontSizeOverride("font_size", 44);
+        story.Pressed += () => Navigation.ShowOpening(GetTree());
+        top.AddChild(story);
+        top.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
         top.AddChild(GD.Load<PackedScene>("res://scenes/Common/LanguageButton.tscn").Instantiate());
         column.AddChild(top);
 
