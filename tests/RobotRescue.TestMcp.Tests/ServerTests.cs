@@ -1,9 +1,4 @@
-using System.IO.Pipelines;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using ModelContextProtocol.Client;
-using ModelContextProtocol.Protocol;
-using ModelContextProtocol.Server;
 using RobotRescue.Core.Levels;
 using RobotRescue.Core.Puzzles;
 using RobotRescue.Core.Solver;
@@ -14,38 +9,20 @@ namespace RobotRescue.TestMcp.Tests;
 /// <summary>Talks to the real server with a real MCP client, over in-memory pipes and the MCP protocol.</summary>
 public class ServerTests : IAsyncLifetime
 {
-    private readonly Pipe _toServer = new();
-    private readonly Pipe _toClient = new();
-    private IHost _host = null!;
-    private McpClient _client = null!;
+    private McpHarness _harness = null!;
 
-    public async Task InitializeAsync()
-    {
-        var builder = Host.CreateApplicationBuilder();
-        builder.Services.AddRobotRescue().WithStreamServerTransport(_toServer.Reader.AsStream(), _toClient.Writer.AsStream());
-        _host = builder.Build();
-        await _host.StartAsync();
-        _client = await McpClient.CreateAsync(new StreamClientTransport(_toServer.Writer.AsStream(), _toClient.Reader.AsStream()));
-    }
+    private McpClient Client => _harness.Client;
 
-    public async Task DisposeAsync()
-    {
-        await _client.DisposeAsync();
-        await _host.StopAsync();
-        _host.Dispose();
-    }
+    public async Task InitializeAsync() => _harness = await McpHarness.StartAsync();
 
-    private async Task<string> Call(string tool, Dictionary<string, object?>? arguments = null)
-    {
-        var result = await _client.CallToolAsync(tool, arguments);
-        Assert.NotEqual(true, result.IsError);
-        return string.Join("\n", result.Content.OfType<TextContentBlock>().Select(b => b.Text));
-    }
+    public async Task DisposeAsync() => await _harness.DisposeAsync();
+
+    private Task<string> Call(string tool, Dictionary<string, object?>? arguments = null) => _harness.CallAsync(tool, arguments);
 
     [Fact]
     public async Task The_server_offers_exactly_the_seven_tools()
     {
-        var tools = await _client.ListToolsAsync();
+        var tools = await Client.ListToolsAsync();
 
         Assert.Equal(
             ["get_grid", "get_hint", "get_station", "list_puzzles", "move", "reset_puzzle", "start_puzzle"],
@@ -56,7 +33,7 @@ public class ServerTests : IAsyncLifetime
     [Fact]
     public async Task The_move_tool_asks_for_a_direction_and_start_puzzle_for_an_optional_number()
     {
-        var tools = await _client.ListToolsAsync();
+        var tools = await Client.ListToolsAsync();
 
         var move = tools.Single(t => t.Name == "move").JsonSchema.GetRawText();
         var start = tools.Single(t => t.Name == "start_puzzle").JsonSchema.GetRawText();
