@@ -1,0 +1,73 @@
+namespace RobotRescue.Core.Station;
+
+/// <summary>
+/// The rescue station of Home Rock: five rooms in a fixed order. Each newly rescued robot opens the
+/// next closed room and lives in it. There is no currency and no cost. Plain state, no Godot.
+/// </summary>
+public sealed class HomeStation
+{
+    private readonly List<string> _rescued = [];
+
+    public HomeStation()
+    {
+        RescuedRobots = _rescued.AsReadOnly();
+    }
+
+    /// <summary>The robots in the order they were rescued. The first one lives in the first room.</summary>
+    public IReadOnlyList<string> RescuedRobots { get; }
+
+    public int OpenRoomCount => _rescued.Count;
+
+    /// <summary>True when all five rooms are open.</summary>
+    public bool IsComplete => _rescued.Count == StationRooms.Order.Count;
+
+    /// <summary>The five rooms in order, open or closed.</summary>
+    public IReadOnlyList<StationRoom> Rooms =>
+        [.. StationRooms.Order.Select((key, i) => i < _rescued.Count
+            ? new StationRoom(key, true, _rescued[i])
+            : new StationRoom(key, false, null))];
+
+    /// <summary>Rebuilds a station from the robots rescued so far, in rescue order.</summary>
+    /// <exception cref="ArgumentException">A key is blank, a robot appears twice or there are more than five.</exception>
+    public static HomeStation Restore(IEnumerable<string> rescuedRobots)
+    {
+        var station = new HomeStation();
+        foreach (var robot in rescuedRobots)
+        {
+            if (string.IsNullOrWhiteSpace(robot))
+            {
+                throw new ArgumentException("A robot needs a key.", nameof(rescuedRobots));
+            }
+            if (station._rescued.Contains(robot))
+            {
+                throw new ArgumentException($"Robot {robot} appears twice.", nameof(rescuedRobots));
+            }
+            if (station.IsComplete)
+            {
+                throw new ArgumentException("The station has only five rooms.", nameof(rescuedRobots));
+            }
+            station._rescued.Add(robot);
+        }
+        return station;
+    }
+
+    /// <summary>A robot was rescued: it opens the next closed room and lives there.</summary>
+    public RescueResult Rescue(string robotKey)
+    {
+        if (string.IsNullOrWhiteSpace(robotKey))
+        {
+            throw new ArgumentException("A robot needs a key.", nameof(robotKey));
+        }
+        if (_rescued.Contains(robotKey))
+        {
+            return new RescueResult(RescueOutcome.AlreadyRescued, null, false);
+        }
+        if (IsComplete)
+        {
+            return new RescueResult(RescueOutcome.StationFull, null, false);
+        }
+
+        _rescued.Add(robotKey);
+        return new RescueResult(RescueOutcome.RoomOpened, StationRooms.Order[_rescued.Count - 1], IsComplete);
+    }
+}
