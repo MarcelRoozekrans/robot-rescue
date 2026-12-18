@@ -4,10 +4,10 @@
 
 .DESCRIPTION
   Installs, or skips when already present:
-    - Git, the .NET 9 SDK and OpenJDK 17 (Temurin), with winget
-    - Godot 4.7 (.NET edition) and its export templates
-    - The Android SDK: command-line tools, platform-tools, build-tools 35.0.1,
-      platform 35, CMake 3.10.2.4988404 and NDK r28b, as Godot 4.7 asks for
+    - Git, the .NET 10 SDK and OpenJDK 17 (Temurin), with winget
+    - Godot 4.8 (.NET edition) and its export templates
+    - The Android SDK: command-line tools, platform-tools, build-tools 36.1.0,
+      platform 36, CMake 3.22.1 and NDK 29.0.14206865, as Godot 4.8 asks for
     - A debug keystore for Android debug builds
   Then sets user environment variables (JAVA_HOME, ANDROID_HOME, GODOT and the
   Godot debug keystore variables), puts a `godot` command on the user PATH, and
@@ -31,18 +31,18 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest is much faster without the progress bar
 
-# Versions in one place. Godot 4.7's Android export asks for these SDK parts
-# (godot-docs, branch 4.7, tutorials/export/exporting_for_android.rst).
-$GodotVersion      = '4.7'
+# Versions in one place. Godot 4.8's Android export asks for these SDK parts
+# (godot-docs, branch 4.8, tutorials/export/exporting_for_android.rst).
+$GodotVersion      = '4.8'
 $GodotTag          = "$GodotVersion-stable"
 $CmdlineToolsBuild = '14742923'
 $AndroidPackages   = @(
     'platform-tools',
-    'build-tools;35.0.1',
-    'platforms;android-35',
+    'build-tools;36.1.0',
+    'platforms;android-36',
     'cmdline-tools;latest',
-    'cmake;3.10.2.4988404',
-    'ndk;28.1.13356709'
+    'cmake;3.22.1',
+    'ndk;29.0.14206865'
 )
 
 function Write-Step([string]$Text) { Write-Host "`n==> $Text" -ForegroundColor Cyan }
@@ -92,19 +92,19 @@ New-Item -ItemType Directory -Force -Path $ToolsDir | Out-Null
 $downloads = Join-Path $ToolsDir 'downloads'
 New-Item -ItemType Directory -Force -Path $downloads | Out-Null
 
-# 1. Git, .NET 9 SDK, OpenJDK 17 ------------------------------------------------
-Write-Step 'Git, .NET 9 SDK and OpenJDK 17'
+# 1. Git, .NET 10 SDK, OpenJDK 17 -----------------------------------------------
+Write-Step 'Git, .NET 10 SDK and OpenJDK 17'
 Install-WithWinget 'Git.Git' 'git'
 
-$hasNet9 = $false
+$hasNet10 = $false
 if (Get-Command dotnet -ErrorAction SilentlyContinue) {
-    $hasNet9 = [bool](dotnet --list-sdks | Select-String -Pattern '^9\.')
+    $hasNet10 = [bool](dotnet --list-sdks | Select-String -Pattern '^10\.')
 }
-if ($hasNet9) { Write-Ok '.NET 9 SDK already installed' }
-elseif ($SkipWinget) { throw '.NET 9 SDK not found and -SkipWinget was given.' }
+if ($hasNet10) { Write-Ok '.NET 10 SDK already installed' }
+elseif ($SkipWinget) { throw '.NET 10 SDK not found and -SkipWinget was given.' }
 else {
-    winget install --id Microsoft.DotNet.SDK.9 --exact --silent --accept-source-agreements --accept-package-agreements
-    if ($LASTEXITCODE -ne 0) { throw "winget could not install Microsoft.DotNet.SDK.9 (exit $LASTEXITCODE)." }
+    winget install --id Microsoft.DotNet.SDK.10 --exact --silent --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) { throw "winget could not install Microsoft.DotNet.SDK.10 (exit $LASTEXITCODE)." }
     Update-SessionPath
 }
 
@@ -121,7 +121,7 @@ if (-not $jdk) { throw 'OpenJDK 17 is still missing after installing it.' }
 Set-UserEnv 'JAVA_HOME' $jdk.FullName
 Add-UserPath (Join-Path $jdk.FullName 'bin')
 
-# 2. Godot 4.7 (.NET) and export templates --------------------------------------
+# 2. Godot 4.8 (.NET) and export templates --------------------------------------
 Write-Step "Godot $GodotVersion (.NET) and its export templates"
 $godotDir = Join-Path $ToolsDir "Godot_v$($GodotTag)_mono_win64"
 $godotExe = Join-Path $godotDir "Godot_v$($GodotTag)_mono_win64.exe"
@@ -218,7 +218,7 @@ function Test-Tool([string]$Name, [scriptblock]$Probe) {
     }
 }
 Test-Tool 'git'    { git --version }
-Test-Tool '.NET 9' { if (-not (dotnet --list-sdks | Select-String '^9\.')) { throw 'no 9.x SDK' }; 'SDK 9 present' }
+Test-Tool '.NET 10' { if (-not (dotnet --list-sdks | Select-String '^10\.')) { throw 'no 10.x SDK' }; 'SDK 10 present' }
 Test-Tool 'java'   { & (Join-Path $env:JAVA_HOME 'bin\java.exe') -version }
 Test-Tool 'godot'  { & $godotConsole --headless --version }
 Test-Tool 'adb'    { & (Join-Path $sdk 'platform-tools\adb.exe') version }

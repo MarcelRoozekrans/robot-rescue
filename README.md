@@ -1,6 +1,6 @@
 # Robot Rescue
 
-A small mobile puzzle game (working name) built with Godot 4.7 and C#. You captain a little rescue station, and with your robot Bolt you rescue lost robots on tiny planets by solving short grid puzzles. No weapons, no fighting.
+A small mobile puzzle game (working name) built with Godot 4.8 and C#. You captain a little rescue station, and with your robot Bolt you rescue lost robots on tiny planets by solving short grid puzzles. No weapons, no fighting.
 
 Phase 1 is Home Rock: the first planet, playable from the first to the last robot on an Android phone.
 
@@ -15,13 +15,13 @@ Phase 1 is Home Rock: the first planet, playable from the first to the last robo
 
 ```
 RobotRescue.sln                   solution for the library, the tests, the test tools and the game project
-src/RobotRescue.Core/             game rules in plain .NET 9, no reference to Godot
+src/RobotRescue.Core/             game rules in plain .NET 10, no reference to Godot
 tools/RobotRescue.TestMcp/        an MCP server that lets an AI agent play Home Rock without the game screens
 tools/RobotRescue.AiRun/          one command that lets Claude play Home Rock and writes a report, by hand only
 tests/RobotRescue.Core.Tests/     xUnit tests for the core library
 tests/RobotRescue.TestMcp.Tests/  tests for the MCP server
 tests/RobotRescue.AiRun.Tests/    tests for the AI run, without any API call
-game/                             the Godot 4.7 C# project: scenes, scripts and the Android export preset
+game/                             the Godot 4.8 C# project: scenes, scripts and the Android export preset
 docs/                             specs, decisions and the Android export steps
 art/style-pack/                   the art style and the asset log
 scripts/                          setup scripts
@@ -35,7 +35,7 @@ Game rules live in `src/RobotRescue.Core` and never in Godot scripts. The Godot 
 dotnet test RobotRescue.sln
 ```
 
-This needs only the .NET 9 SDK (`global.json` pins it to 9.x). Godot is not needed to run the tests. The same command runs in CI on every pull request and on pushes to `main`.
+This needs only the .NET 10 SDK (`global.json` pins it to 10.x). Godot is not needed to run the tests. The same command runs in CI on every pull request and on pushes to `main`.
 
 ## Puzzle files
 
@@ -88,7 +88,7 @@ To export the game to a phone, see [docs/android-export.md](docs/android-export.
 
 ## Set up a Windows laptop
 
-One script installs everything needed to build the game and export it to an Android phone: Git, the .NET 9 SDK, OpenJDK 17, Godot 4.7 (.NET) with its export templates, the Android SDK parts Godot 4.7 asks for, and a debug keystore. It is safe to run again.
+One script installs everything needed to build the game and export it to an Android phone: Git, the .NET 10 SDK, OpenJDK 17, Godot 4.8 (.NET) with its export templates, the Android SDK parts Godot 4.8 asks for, and a debug keystore. It is safe to run again.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\bootstrap-windows.ps1
