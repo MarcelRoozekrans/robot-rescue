@@ -53,4 +53,14 @@ public class HomeRockStoryTests
         Assert.All(HomeRockStory.Opening, name => Assert.True(File.Exists(Path.Combine(art, "story", name + ".png")), name));
         Assert.All(HomeRockStory.Places, name => Assert.True(File.Exists(Path.Combine(art, "places", name + ".png")), name));
     }
+
+    [Fact]
+    public void The_game_has_every_opening_picture_every_place_picture_and_the_map()
+    {
+        var assets = Path.Combine(RobotRescue.Core.Tests.Translations.RepoPaths.Root, "game", "assets");
+
+        Assert.All(HomeRockStory.Opening, name => Assert.True(File.Exists(Path.Combine(assets, "story", name + ".png")), name));
+        Assert.All(HomeRockStory.Places, name => Assert.True(File.Exists(Path.Combine(assets, "places", name + ".png")), name));
+        Assert.True(File.Exists(Path.Combine(assets, "places", "map-home-rock.png")));
+    }
 }
