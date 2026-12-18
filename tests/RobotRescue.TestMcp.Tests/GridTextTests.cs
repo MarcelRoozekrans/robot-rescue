@@ -108,4 +108,32 @@ public class GridTextTests
     {
         Assert.Contains("Crates: none.", Render(["@.R"]));
     }
+
+    [Fact]
+    public void A_gate_puzzle_shows_the_gate_fog_and_lamp_and_names_the_goal()
+    {
+        string[] rows = ["@*~>", "#~##"];
+
+        var text = Render(rows);
+
+        Assert.Equal(rows, GridLines(text).Take(2));
+        Assert.Contains("> gate, ~ fog, * lamp plate", text);
+        Assert.Contains("Goal: reach a gate at (3,0).", text);
+        Assert.Contains("Fog: (2,0), (1,1). Lamp plates: (1,0).", text);
+        Assert.DoesNotContain("Stuck robots", text);
+    }
+
+    [Fact]
+    public void Cleared_fog_is_shown_as_floor()
+    {
+        var definition = PuzzleDefinition.Parse(["@*~>", "#~##"]);
+        var game = new PuzzleGame(definition);
+        game.Move(Direction.Right);   // onto the lamp
+        game.Move(Direction.Left);
+
+        var text = GridText.Render(definition, game.State);
+
+        Assert.Equal(["@*.>", "#.##"], GridLines(text).Take(2));
+        Assert.Contains("Fog: none. Lamp plates: (1,0).", text);
+    }
 }

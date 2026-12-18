@@ -1,6 +1,7 @@
 {
   "name": "heavy-maze",
   "robot": "robot-4",
+  "needs": ["push", "heavy"],
   "rows": [
     "..R.#$.",
     "#.##...",

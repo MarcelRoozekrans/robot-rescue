@@ -1,9 +1,10 @@
 {
   "name": "heavy-crate",
   "robot": "robot-4",
+  "needs": ["push", "heavy"],
   "rows": [
     ".A.@#",
-    "R$.$.",
+    ">$.$.",
     "#....",
     ".#..1"
   ]

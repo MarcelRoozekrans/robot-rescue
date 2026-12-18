@@ -39,11 +39,11 @@ This needs only the .NET 10 SDK (`global.json` pins it to 10.x). Godot is not ne
 
 ## Puzzle files
 
-Home Rock puzzles are JSON files in `src/RobotRescue.Core/Levels/HomeRock/`, numbered in play order and embedded in the core assembly. A file has a `name`, a `robot` key and `rows` of text:
+Home Rock puzzles are JSON files in `src/RobotRescue.Core/Levels/HomeRock/`, numbered in play order and embedded in the core assembly. A file has a `name`, a `robot` key, optional `needs` and `rows` of text:
 
-`#` wall, `.` floor, `@` Bolt, `$` crate, `R` stuck robot, `1`-`9` button, `a`-`i` door, `A`-`I` heavy crate. A button, a door and a heavy crate with the same number or letter position (1, a, A) work together.
+`#` wall, `.` floor, `@` Bolt, `$` crate, `R` stuck robot, `>` gate, `~` fog, `*` lamp plate, `1`-`9` button, `a`-`i` door, `A`-`I` heavy crate. A button, a door and a heavy crate with the same number or letter position (1, a, A) work together. Fog blocks Bolt and crates until Bolt or a crate stands on a lamp plate next to it.
 
-A robot may need more than one puzzle; it is rescued when the last puzzle with its `robot` key is solved. The tests check every file: it parses, is solvable, fits in 7 by 7, needs at most 15 moves and adds at most one new element.
+Home Rock has ten puzzles in five pairs, one pair per robot. The first puzzle of a pair ends at a gate, the second at its robot, and the robot is rescued when that one is solved. `needs` lists what a puzzle cannot be solved without: `push`, `door`, `heavy` or `lamp`. The tests check every file: it parses, is solvable, fits in 7 by 7, needs at most 15 moves, adds at most one element no earlier puzzle had, and cannot be solved without what it needs.
 
 ## Test interface
 
@@ -72,7 +72,7 @@ Tools:
 |------|--------------|
 | `list_puzzles` | Lists the puzzles with their number, size and robot, and which robots are rescued |
 | `start_puzzle` | Starts puzzle `number`, or the next puzzle when no number is given |
-| `get_grid` | The current grid as text with a legend, the positions of Bolt, crates and stuck robots, and the state of buttons, doors and heavy crates |
+| `get_grid` | The current grid as text with a legend, the positions of Bolt, crates and stuck robots or the gate, the fog left, and the state of buttons, doors and heavy crates |
 | `move` | Moves Bolt `up`, `down`, `left` or `right` and returns what happened and the new grid |
 | `get_hint` | The free hint, the next move of a shortest solution |
 | `reset_puzzle` | Puts the puzzle back at its start |

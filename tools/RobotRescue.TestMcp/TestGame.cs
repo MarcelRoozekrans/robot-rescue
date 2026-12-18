@@ -119,6 +119,10 @@ public sealed class TestGame
                 _ => $"Moved {dir.ToString().ToLowerInvariant()}: Bolt walked one square.",
             });
 
+            if (result.ReachedGate)
+            {
+                text.AppendLn("Bolt reached the gate.");
+            }
             if (result.RescuedRobot)
             {
                 text.AppendLn("Bolt reached a stuck robot.");

@@ -1,3 +1,4 @@
+using RobotRescue.Core.Levels;
 using RobotRescue.Core.Puzzles;
 
 namespace RobotRescue.Core.Solver;
@@ -15,7 +16,10 @@ public sealed record PuzzleReport(
         + (Passes ? "" : $" - {string.Join("; ", Problems)}");
 }
 
-/// <summary>Checks that a puzzle is fair: solvable, at most 7 by 7, and at most 15 moves to solve.</summary>
+/// <summary>
+/// Checks that a puzzle is fair: solvable, at most 7 by 7, and at most 15 moves to solve. For a puzzle that
+/// lists what it needs, it also checks that it cannot be solved without each of those things.
+/// </summary>
 public static class PuzzleCheck
 {
     public const int MaxSize = 7;
@@ -43,6 +47,47 @@ public static class PuzzleCheck
         return new PuzzleReport(name, solution.IsSolvable, definition.Width, definition.Height, shortest, problems);
     }
 
+    /// <summary>The checks of <see cref="Run(string, PuzzleDefinition)"/>, plus one per need of the puzzle.</summary>
+    public static PuzzleReport Run(NamedPuzzle puzzle)
+    {
+        var report = Run(puzzle.Name, puzzle.Definition);
+        var problems = report.Problems.ToList();
+        foreach (var need in puzzle.Needs)
+        {
+            if (PuzzleSolver.Solve(Without(puzzle.Definition, need)).IsSolvable)
+            {
+                problems.Add($"can be solved without {Describe(need)}");
+            }
+        }
+        return report with { Problems = problems };
+    }
+
     public static IReadOnlyList<PuzzleReport> RunAll(IEnumerable<NamedPuzzle> puzzles) =>
-        [.. puzzles.Select(p => Run(p.Name, p.Definition))];
+        [.. puzzles.Select(Run)];
+
+    /// <summary>
+    /// The same puzzle where the need can never be used: crates that never move and doors that never open
+    /// are walls, and a lamp plate that never lights is floor. A crate never starts on a button, so a wall
+    /// in its place changes nothing else.
+    /// </summary>
+    public static PuzzleDefinition Without(PuzzleDefinition definition, PuzzleNeed need)
+    {
+        Func<char, char> change = need switch
+        {
+            PuzzleNeed.Push => c => c is '$' or (>= 'A' and <= 'I') ? '#' : c,
+            PuzzleNeed.Door => c => c is >= 'a' and <= 'i' ? '#' : c,
+            PuzzleNeed.Heavy => c => c is >= 'A' and <= 'I' ? '#' : c,
+            PuzzleNeed.Lamp => c => c == '*' ? '.' : c,
+            _ => throw new ArgumentOutOfRangeException(nameof(need)),
+        };
+        return PuzzleDefinition.Parse([.. definition.Rows.Select(r => new string([.. r.Select(change)]))]);
+    }
+
+    private static string Describe(PuzzleNeed need) => need switch
+    {
+        PuzzleNeed.Push => "moving a crate",
+        PuzzleNeed.Door => "an open door",
+        PuzzleNeed.Heavy => "moving a heavy crate",
+        _ => "lighting a lamp",
+    };
 }

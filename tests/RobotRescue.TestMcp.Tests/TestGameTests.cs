@@ -37,7 +37,7 @@ public class TestGameTests
         var lines = new TestGame().ListPuzzles().Split('\n');
 
         Assert.Equal(Puzzles.Count, lines.Length);
-        Assert.Contains("1. first-steps: 3x3, robot robot-1 (not rescued)", lines[0]);
+        Assert.Contains("1. first-walk: 3x3, robot robot-1 (not rescued)", lines[0]);
         Assert.Contains("rescues its robot when solved", lines[1]);
         Assert.DoesNotContain("rescues its robot", lines[0]);
     }
@@ -47,12 +47,12 @@ public class TestGameTests
     {
         var game = new TestGame();
 
-        Assert.StartsWith("Started puzzle 1 of 8: first-steps", game.StartPuzzle());
+        Assert.StartsWith("Started puzzle 1 of 10: first-walk", game.StartPuzzle());
     }
 
     [Theory]
     [InlineData(0)]
-    [InlineData(9)]
+    [InlineData(11)]
     [InlineData(-3)]
     public void A_puzzle_number_outside_the_list_is_an_error_and_keeps_the_current_puzzle(int number)
     {
@@ -239,7 +239,7 @@ public class TestGameTests
         var game = new TestGame();
         Solve(game, 1);
 
-        Assert.StartsWith("Started puzzle 2 of 8: first-push", game.StartPuzzle());
+        Assert.StartsWith("Started puzzle 2 of 10: first-rescue", game.StartPuzzle());
     }
 
     [Fact]
@@ -268,7 +268,7 @@ public class TestGameTests
     {
         var game = new TestGame();
         string last = "";
-        foreach (var number in Enumerable.Range(1, 8))
+        foreach (var number in Enumerable.Range(1, Puzzles.Count))
         {
             game.StartPuzzle(number);
             foreach (var move in PuzzleSolver.Solve(Puzzles[number - 1].Definition).Moves)
@@ -304,5 +304,21 @@ public class TestGameTests
         }
 
         Assert.Contains("Rescued robots: none.", second.GetStation());
+    }
+
+    [Fact]
+    public void Reaching_the_gate_solves_the_first_puzzle_of_a_pair_without_a_rescue()
+    {
+        var game = new TestGame();
+        game.StartPuzzle(1);
+        string last = "";
+        foreach (var move in PuzzleSolver.Solve(Puzzles[0].Definition).Moves)
+        {
+            last = game.Move(Word(move));
+        }
+
+        Assert.Contains("Bolt reached the gate.", last);
+        Assert.Contains("Puzzle solved. Puzzle 2 is the next one for robot robot-1", last);
+        Assert.Contains("Rescued robots: none.", game.GetStation());
     }
 }

@@ -52,6 +52,7 @@ public static class HomeRockProgress
                 PuzzleElement.Crate => "puzzle.instruction_push",
                 PuzzleElement.Door => "puzzle.instruction_door",
                 PuzzleElement.HeavyCrate => "puzzle.instruction_heavy",
+                PuzzleElement.FogAndLamp => "puzzle.instruction_fog",
                 PuzzleElement.SecondRobot => "puzzle.instruction_two",
                 _ => null,
             };

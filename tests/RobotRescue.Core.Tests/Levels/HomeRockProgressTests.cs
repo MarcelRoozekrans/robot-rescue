@@ -15,9 +15,10 @@ public class HomeRockProgressTests
     [Fact]
     public void Once_a_robot_is_rescued_the_next_puzzle_is_the_first_of_the_next_robot()
     {
-        // robot-1 takes puzzles 1 and 2, so the next puzzle is number 3, index 2
+        // every robot takes a pair: robot-1 puzzles 1 and 2, robot-2 puzzles 3 and 4, and so on
         Assert.Equal(2, HomeRockProgress.NextPuzzleIndex(Puzzles, ["robot-1"]));
-        Assert.Equal(3, HomeRockProgress.NextPuzzleIndex(Puzzles, ["robot-1", "robot-2"]));
+        Assert.Equal(4, HomeRockProgress.NextPuzzleIndex(Puzzles, ["robot-1", "robot-2"]));
+        Assert.Equal(8, HomeRockProgress.NextPuzzleIndex(Puzzles, ["robot-1", "robot-2", "robot-3", "robot-4"]));
     }
 
     [Fact]
@@ -33,10 +34,7 @@ public class HomeRockProgressTests
     {
         var rescuing = Enumerable.Range(0, Puzzles.Count).Where(i => HomeRockProgress.RescuesRobot(Puzzles, i)).ToList();
 
-        Assert.Equal(5, rescuing.Count);
-        Assert.Equal(Puzzles.Count - 1, rescuing[^1]);
-        Assert.False(HomeRockProgress.RescuesRobot(Puzzles, 0));   // robot-1 still needs puzzle 2
-        Assert.True(HomeRockProgress.RescuesRobot(Puzzles, 1));
+        Assert.Equal([1, 3, 5, 7, 9], rescuing);   // the second puzzle of every pair
     }
 
     [Fact]
@@ -69,15 +67,28 @@ public class HomeRockProgressTests
 
         Assert.Equal(
             [
-                "puzzle.instruction_move",    // 1 first-steps
-                "puzzle.instruction_push",    // 2 first-push
-                null,                         // 3 past-the-junction
-                "puzzle.instruction_door",    // 4 first-door
-                null,                         // 5 around-the-corner
-                "puzzle.instruction_heavy",   // 6 heavy-crate
-                null,                         // 7 heavy-and-turns
-                "puzzle.instruction_two",     // 8 two-robots
+                "puzzle.instruction_move",    // 1A first-walk
+                null,                         // 1B first-rescue
+                "puzzle.instruction_push",    // 2A first-push
+                null,                         // 2B crate-maze
+                "puzzle.instruction_door",    // 3A first-door
+                null,                         // 3B door-maze
+                "puzzle.instruction_heavy",   // 4A heavy-crate
+                null,                         // 4B heavy-maze
+                "puzzle.instruction_fog",     // 5A first-fog
+                "puzzle.instruction_two",     // 5B two-robots-in-the-fog
             ],
             keys);
+    }
+
+    [Fact]
+    public void A_save_from_the_eight_old_puzzles_continues_at_the_next_unsolved_pair()
+    {
+        // The old save format keeps only the rescued robots; the keys did not change.
+        var loaded = RobotRescue.Core.Saving.SaveSerializer.Deserialize("""{"version":1,"rescuedRobots":["robot-1","robot-2","robot-3"]}""");
+
+        Assert.Equal(RobotRescue.Core.Saving.LoadStatus.Loaded, loaded.Status);
+        Assert.Equal(3, loaded.Station.OpenRoomCount);
+        Assert.Equal(6, HomeRockProgress.NextPuzzleIndex(Puzzles, loaded.Station.RescuedRobots));   // 4A
     }
 }

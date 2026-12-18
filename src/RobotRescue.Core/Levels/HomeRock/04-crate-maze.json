@@ -1,6 +1,7 @@
 {
   "name": "crate-maze",
   "robot": "robot-2",
+  "needs": ["push"],
   "rows": [
     "..#....",
     "..$#.R.",

@@ -31,4 +31,25 @@ public class LevelLoaderTests
 
         Assert.StartsWith("broken.json:", error.Message);
     }
+
+    [Fact]
+    public void Needs_are_read_and_are_empty_when_left_out()
+    {
+        var with = LevelLoader.Parse("""{ "name": "n", "robot": "robot-1", "needs": ["push", "Door", "heavy", "lamp"], "rows": ["@R"] }""", "n.json");
+        var without = LevelLoader.Parse("""{ "name": "n", "robot": "robot-1", "rows": ["@R"] }""", "n.json");
+
+        Assert.Equal([PuzzleNeed.Push, PuzzleNeed.Door, PuzzleNeed.Heavy, PuzzleNeed.Lamp], with.Needs);
+        Assert.Empty(without.Needs);
+    }
+
+    [Theory]
+    [InlineData("jump")]
+    [InlineData("0")]
+    public void An_unknown_need_names_the_file(string need)
+    {
+        var e = Assert.Throws<FormatException>(() =>
+            LevelLoader.Parse($$"""{ "name": "n", "robot": "robot-1", "needs": ["{{need}}"], "rows": ["@R"] }""", "bad.json"));
+
+        Assert.StartsWith("bad.json:", e.Message);
+    }
 }
