@@ -1,4 +1,5 @@
 using Godot;
+using RobotRescue.Core.Faces;
 using RobotRescue.Core.Levels;
 using RobotRescue.Core.Puzzles;
 using RobotRescue.Core.Solver;
@@ -20,6 +21,12 @@ public partial class PuzzleScreen : Control
     private PuzzleGame _game = null!;
     private int _index;
     private bool _busy;
+
+    // What Bolt's face reacts to. Times are in seconds of Time.GetTicksMsec.
+    private double? _rescueAt;
+    private double? _surpriseAt;
+    private bool _hintShown;
+    private bool _stuck;
 
     private TextureRect _place = null!;
     private PuzzleView _view = null!;
@@ -60,8 +67,28 @@ public partial class PuzzleScreen : Control
         }
     }
 
+    public override void _Process(double delta)
+    {
+        if (_game is null)
+        {
+            return;
+        }
+        var now = Now;
+        _view.BoltFace = BoltFaces.InPuzzle(new PuzzleMoment(
+            now - _rescueAt, now - _surpriseAt, _hintShown, _stuck, BoltFaces.IsNextToFog(_game.Definition, _game.State)));
+    }
+
+    private static double Now => Time.GetTicksMsec() / 1000.0;
+
+    private void ClearFace()
+    {
+        _rescueAt = _surpriseAt = null;
+        _hintShown = _stuck = false;
+    }
+
     private void LoadPuzzle(int index)
     {
+        ClearFace();
         _index = index;
         _busy = false;
         _game = new PuzzleGame(_puzzles[index].Definition);
@@ -84,7 +111,17 @@ public partial class PuzzleScreen : Control
         }
 
         _view.ShowHint(null);
+        _hintShown = false;
+        var before = _game.State;
         var result = _game.Move(direction);
+        if (result.RescuedRobot)
+        {
+            _rescueAt = Now;
+        }
+        if (BoltFaces.IsSurprise(_game.Definition, before, result))
+        {
+            _surpriseAt = Now;
+        }
         foreach (var sound in MoveSounds.For(result))
         {
             Sounds.Play(GetTree(), sound);
@@ -96,7 +133,8 @@ public partial class PuzzleScreen : Control
             OnSolved();
             return;
         }
-        _message.Text = _game.Hint().Status == HintStatus.Stuck ? "puzzle.stuck" : "";
+        _stuck = _game.Hint().Status == HintStatus.Stuck;
+        _message.Text = _stuck ? "puzzle.stuck" : "";
     }
 
     private void OnHint()
@@ -108,7 +146,9 @@ public partial class PuzzleScreen : Control
 
         var hint = _game.Hint();
         _view.ShowHint(hint.Move);
-        _message.Text = hint.Status == HintStatus.Stuck ? "puzzle.stuck" : "";
+        _hintShown = hint.Move is not null;
+        _stuck = hint.Status == HintStatus.Stuck;
+        _message.Text = _stuck ? "puzzle.stuck" : "";
     }
 
     private void OnReset()
@@ -119,6 +159,7 @@ public partial class PuzzleScreen : Control
         }
 
         _game.Reset();
+        ClearFace();
         _view.ShowHint(null);
         _view.Refresh();
         _message.Text = "";

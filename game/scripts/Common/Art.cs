@@ -23,8 +23,8 @@ public static class Art
     /// <summary>One cut-out part of a robot, by the robot's art name and the part's number on its sheet.</summary>
     public static Texture2D Part(string artName, int number) => Get($"characters/{artName}/{artName}-part-{number:00}");
 
-    /// <summary>One of Bolt's faces, such as happy, drawn on his empty face screen.</summary>
-    public static Texture2D BoltFace(string face) => Get($"characters/bolt/faces/face-{face}");
+    /// <summary>One of Bolt's faces, drawn on his empty face screen.</summary>
+    public static Texture2D BoltFace(Core.Faces.BoltFace face) => Get("characters/bolt/faces/" + Core.Faces.BoltFaces.FileName(face));
 
     /// <summary>
     /// The art of a robot: Bolt, or one of the five Home Rock robots by their key. Fog Hollow has two stuck

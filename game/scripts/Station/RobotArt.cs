@@ -8,7 +8,7 @@ namespace RobotRescue;
 /// Puts a robot together from its cut-out parts in game/assets/characters/&lt;robot&gt;: legs, wheels or
 /// treads, body, arms hanging at the shoulders, and head. Each part is placed by the top-left corner of its
 /// picture in one shared space measured in the pixels of the part pictures, in drawing order: a later part
-/// covers an earlier one. Bolt gets a face on his empty face screen.
+/// covers an earlier one. Bolt gets one of his six faces on his empty face screen.
 /// </summary>
 public static class RobotArt
 {
@@ -33,8 +33,12 @@ public static class RobotArt
         ["glim"] = [new(5, 30, 230), new(6, 95, 230), new(3, -55, 40), new(4, 175, 40), new(2, 0, 0), new(1, -20, -270)],
     };
 
-    /// <summary>Where Bolt's face sits on his head, in the same space as his parts.</summary>
-    private static readonly Face BoltFaceSpot = new(50, 60, 200);
+    /// <summary>
+    /// Where Bolt's face picture sits on his head, in the same space as his parts. Each face keeps its features
+    /// where they are on its 416 pixel picture; together they fill x 131 to 345 and y 128 to 293 there. This
+    /// spot centres that area on his face screen, which is x 68 to 242 and y 95 to 231 in this space.
+    /// </summary>
+    private static readonly Face BoltFaceSpot = new(1, 27, 270);
 
     private sealed record Figure(Part[] Parts, Texture2D[] Textures, Rect2 Bounds);
 
@@ -43,10 +47,11 @@ public static class RobotArt
     /// <summary>
     /// Draws the robot to fit a square of <paramref name="size"/> pixels centred on a point.
     /// <paramref name="stretch"/> squashes or stretches it up and down, for hops. <paramref name="robotIndex"/>
-    /// tells the stuck robots of one puzzle apart. Call from a draw method.
+    /// tells the stuck robots of one puzzle apart. <paramref name="face"/> is the face Bolt shows; other robots
+    /// have their face in their head picture. Call from a draw method.
     /// </summary>
     public static void Draw(CanvasItem item, Vector2 center, float size, string robotKey, float stretch = 1f,
-        Color? tint = null, int robotIndex = 0)
+        Color? tint = null, int robotIndex = 0, Core.Faces.BoltFace face = Core.Faces.BoltFace.Happy)
     {
         var artName = Art.RobotArtName(robotKey, robotIndex);
         var figure = FigureOf(artName);
@@ -73,8 +78,7 @@ public static class RobotArt
 
         if (artName == "bolt")
         {
-            var face = Art.BoltFace("happy");
-            item.DrawTextureRect(face, Place(BoltFaceSpot.X, BoltFaceSpot.Y, new Vector2(BoltFaceSpot.Size, BoltFaceSpot.Size)), false, color);
+            item.DrawTextureRect(Art.BoltFace(face), Place(BoltFaceSpot.X, BoltFaceSpot.Y, new Vector2(BoltFaceSpot.Size, BoltFaceSpot.Size)), false, color);
         }
     }
 
