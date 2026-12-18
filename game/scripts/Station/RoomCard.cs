@@ -4,8 +4,9 @@ using Godot;
 namespace RobotRescue;
 
 /// <summary>
-/// One room of the station: closed with a lock, or open with its room scene, its robot and its names.
-/// It plays the opening moment, the tap animation and the cheer. Placeholder art.
+/// One room of the station: closed with a lock, or open with its room scene, its robot, the room's name and
+/// a sign with the robot's name and a small picture of the place where it was found. It plays the opening
+/// moment, the tap animation and the cheer.
 /// </summary>
 public partial class RoomCard : Control
 {
@@ -15,6 +16,7 @@ public partial class RoomCard : Control
 
     private string _roomKey = "";
     private string? _robotKey;
+    private string? _placeKey;
     private bool _open;
     private float _cover;       // 1 = fully covered by the closed door, 0 = open
     private float _hop;         // 0..1 progress of a jump
@@ -22,6 +24,9 @@ public partial class RoomCard : Control
     private bool _showPlanet;
 
     public event Action? RobotTapped;
+
+    /// <summary>The sign was tapped; the argument is the place where this room's robot was found.</summary>
+    public event Action<string>? SignTapped;
 
     public string RoomKey => _roomKey;
 
@@ -42,11 +47,12 @@ public partial class RoomCard : Control
         ApplyState();
     }
 
-    /// <summary>Sets the room and, when open, its robot. No animation.</summary>
-    public void Setup(string roomKey, string? robotKey)
+    /// <summary>Sets the room and, when open, its robot and the place it was found. No animation.</summary>
+    public void Setup(string roomKey, string? robotKey, string? placeKey)
     {
         _roomKey = roomKey;
         _robotKey = robotKey;
+        _placeKey = placeKey;
         _open = robotKey is not null;
         _cover = _open ? 0f : 1f;
         _pop = 1f;
@@ -65,9 +71,10 @@ public partial class RoomCard : Control
     }
 
     /// <summary>The visible moment: the door slides away, the room lights up and the robot pops in.</summary>
-    public void PlayOpening(string robotKey)
+    public void PlayOpening(string robotKey, string placeKey)
     {
         _robotKey = robotKey;
+        _placeKey = placeKey;
         _open = true;
         _pop = 0f;
         ApplyState();
@@ -100,12 +107,33 @@ public partial class RoomCard : Control
 
     public override void _GuiInput(InputEvent @event)
     {
-        if (_open && _cover <= 0f && @event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click
-            && RoomRect().HasPoint(click.Position))
+        if (!_open || _cover > 0f || @event is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click)
+        {
+            return;
+        }
+        if (RoomRect().HasPoint(click.Position))
         {
             Hop();
             RobotTapped?.Invoke();
         }
+        else if (_placeKey is not null && SignRect().HasPoint(click.Position))
+        {
+            AcceptEvent();
+            SignTapped?.Invoke(_placeKey);
+        }
+    }
+
+    /// <summary>The sign sits under the room's name: a small place picture on the left, the robot's name next to it.</summary>
+    private Rect2 SignRect()
+    {
+        var width = Mathf.Max(40f, RoomRect().Position.X - 40f);
+        return new Rect2(20, Size.Y * 0.44f, width, Size.Y * 0.4f);
+    }
+
+    private Rect2 ThumbnailRect()
+    {
+        var sign = SignRect().Grow(-6);
+        return new Rect2(sign.Position, new Vector2(sign.Size.Y, sign.Size.Y));
     }
 
     /// <summary>The room scene fills the card from the right, at its own proportions of 3 to 2.</summary>
@@ -123,8 +151,11 @@ public partial class RoomCard : Control
         var textWidth = Mathf.Max(40f, room.Position.X - 24f);
         var height = Size.Y;
         Place(_name, 24, height * 0.2f, textWidth, Mathf.Clamp(height * 0.115f, 14, 52));
-        Place(_robotName, 24, height * 0.2f + height * 0.2f, textWidth, Mathf.Clamp(height * 0.085f, 11, 38));
-        Place(_planet, 24, height * 0.2f + height * 0.34f, textWidth, Mathf.Clamp(height * 0.075f, 10, 34));
+        var thumbnail = ThumbnailRect();
+        var nameSize = Mathf.Clamp(height * 0.14f, 14, 44);
+        Place(_robotName, thumbnail.End.X + 12, SignRect().GetCenter().Y - nameSize * 0.7f,
+            Mathf.Max(20f, SignRect().End.X - thumbnail.End.X - 18), nameSize);
+        Place(_planet, 24, height * 0.86f, textWidth, Mathf.Clamp(height * 0.07f, 10, 34));
     }
 
     private static void Place(Label label, float x, float y, float width, float fontSize)
@@ -172,6 +203,11 @@ public partial class RoomCard : Control
             DrawTextureRect(Art.Room(_roomKey), room, false, _open ? Colors.White : new Color(0.16f, 0.2f, 0.27f));
         }
 
+        if (_open && _placeKey is not null)
+        {
+            DrawSign(fade);
+        }
+
         if (_open && _robotKey is not null && _cover < 1f)
         {
             var size = room.Size.Y * 0.62f;
@@ -192,6 +228,29 @@ public partial class RoomCard : Control
             }
         }
         DrawRect(rect, Palette.Outline, false, 5f);
+    }
+
+    private void DrawSign(Color fade)
+    {
+        var sign = SignRect();
+        DrawRect(sign, Palette.Crate.Lightened(0.45f) * fade);
+        DrawRect(sign, Palette.Outline * fade, false, 3f);
+
+        var thumbnail = ThumbnailRect();
+        var picture = Art.Optional(Art.PlacePath(_placeKey!));
+        if (picture is null)
+        {
+            DrawRect(thumbnail, Palette.BgDeep * fade);
+            DrawCircle(thumbnail.GetCenter(), thumbnail.Size.X * 0.22f, Palette.Spark * fade);
+        }
+        else
+        {
+            // The middle square of the place picture.
+            var size = picture.GetSize();
+            var side = Mathf.Min(size.X, size.Y);
+            DrawTextureRectRegion(picture, thumbnail, new Rect2((size - new Vector2(side, side)) / 2, new Vector2(side, side)), fade);
+        }
+        DrawRect(thumbnail, Palette.Outline * fade, false, 3f);
     }
 
     private void DrawLock(Vector2 center, float size)
