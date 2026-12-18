@@ -1,0 +1,126 @@
+using System.Linq;
+using Godot;
+
+namespace RobotRescue;
+
+/// <summary>
+/// The station: the screen the game opens on. It shows the five rooms of the station as the
+/// core <see cref="RobotRescue.Core.Station.HomeStation"/> reports them, plays the opening of a newly
+/// opened room, the tap animation of a robot and, once, the celebration after the fifth robot.
+/// It has no rules of its own. All texts are translation keys.
+/// </summary>
+public partial class StationScreen : Control
+{
+    private RoomCard[] _cards = [];
+    private ShardView _shard = null!;
+    private Label _message = null!;
+    private Button _rescue = null!;
+
+    public override void _Ready()
+    {
+        Build();
+        Populate();
+    }
+
+    private void Populate()
+    {
+        var station = GameSession.Station;
+        var rooms = station.Rooms;
+        for (var i = 0; i < _cards.Length; i++)
+        {
+            _cards[i].Setup(rooms[i].Key, rooms[i].RobotKey);
+        }
+        _rescue.Visible = !station.IsComplete;
+
+        var delay = 0.0;
+        var newRoom = GameSession.TakeNewlyOpenedRoom();
+        if (newRoom is not null && _cards.FirstOrDefault(c => c.RoomKey == newRoom) is { } card)
+        {
+            var robot = rooms.First(r => r.Key == newRoom).RobotKey!;
+            card.ShowClosed();
+            GetTree().CreateTimer(0.6).Timeout += () => card.PlayOpening(robot);
+            delay = 2.2;
+        }
+
+        if (station.CelebrationPending)
+        {
+            GetTree().CreateTimer(delay).Timeout += PlayCelebration;
+        }
+        else if (station.IsComplete)
+        {
+            ShowCompleteStation();
+        }
+    }
+
+    /// <summary>The robots cheer, the Spark shard lights up and the Lookout tower shows the locked next planet. Plays once.</summary>
+    private void PlayCelebration()
+    {
+        GameSession.MarkCelebrated();
+        _message.Text = "station.all_rescued";
+
+        var tween = CreateTween();
+        tween.TweenMethod(Callable.From<float>(v => _shard.Lit = v), 0f, 1f, 1.2);
+
+        for (var i = 0; i < _cards.Length; i++)
+        {
+            var card = _cards[i];
+            GetTree().CreateTimer(0.12 * i).Timeout += () => card.Hop(3, 0.45);
+        }
+        GetTree().CreateTimer(2.2).Timeout += () => _cards.First(c => c.RoomKey == "lookout-tower").ShowLockedPlanet();
+        _rescue.Visible = false;
+    }
+
+    private void ShowCompleteStation()
+    {
+        _shard.Lit = 1f;
+        _message.Text = "station.all_rescued";
+        _cards.First(c => c.RoomKey == "lookout-tower").ShowLockedPlanet();
+    }
+
+    private void Build()
+    {
+        var background = new ColorRect { Color = Palette.BgBase };
+        background.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(background);
+
+        var margin = new MarginContainer();
+        margin.SetAnchorsPreset(LayoutPreset.FullRect);
+        foreach (var side in new[] { "margin_left", "margin_right", "margin_top", "margin_bottom" })
+        {
+            margin.AddThemeConstantOverride(side, 32);
+        }
+        AddChild(margin);
+
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 14);
+        margin.AddChild(column);
+
+        var top = new HBoxContainer();
+        var title = new Label { Text = "app.title", SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
+        title.AddThemeFontSizeOverride("font_size", 64);
+        title.AddThemeColorOverride("font_color", Palette.Outline);
+        top.AddChild(title);
+        top.AddChild(GD.Load<PackedScene>("res://scenes/Common/LanguageButton.tscn").Instantiate());
+        column.AddChild(top);
+
+        var header = new HBoxContainer();
+        _shard = new ShardView();
+        _message = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
+        _message.AddThemeFontSizeOverride("font_size", 56);
+        _message.AddThemeColorOverride("font_color", Palette.Outline);
+        header.AddChild(_shard);
+        header.AddChild(_message);
+        column.AddChild(header);
+
+        _cards = [.. Core.Station.StationRooms.Order.Select(_ => new RoomCard())];
+        foreach (var card in _cards)
+        {
+            column.AddChild(card);
+        }
+
+        _rescue = new Button { Text = "station.rescue_next", CustomMinimumSize = new Vector2(0, 150) };
+        _rescue.AddThemeFontSizeOverride("font_size", 60);
+        _rescue.Pressed += () => Navigation.StartRescue(GetTree());
+        column.AddChild(_rescue);
+    }
+}

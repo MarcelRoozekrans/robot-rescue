@@ -35,7 +35,7 @@ public class SaveSerializerTests
     {
         var json = SaveSerializer.Serialize(StationWith("robot-1", "robot-2"));
 
-        Assert.Equal("""{"version":1,"rescuedRobots":["robot-1","robot-2"]}""", json);
+        Assert.Equal("""{"version":1,"rescuedRobots":["robot-1","robot-2"],"celebrated":false}""", json);
         Assert.Equal(1, SaveSerializer.CurrentVersion);
     }
 
@@ -81,6 +81,35 @@ public class SaveSerializerTests
 
         Assert.Equal(LoadStatus.UnsupportedVersion, loaded.Status);
         Assert.Equal(0, loaded.Station.OpenRoomCount);
+    }
+
+    [Fact]
+    public void The_celebration_flag_is_saved_and_loaded()
+    {
+        var done = HomeStation.Restore(["robot-1", "robot-2", "robot-3", "robot-4", "robot-5"]);
+        done.MarkCelebrated();
+
+        var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(done));
+
+        Assert.True(loaded.Station.CelebrationShown);
+        Assert.False(loaded.Station.CelebrationPending);
+    }
+
+    [Fact]
+    public void A_save_without_the_celebration_flag_loads_with_it_off()
+    {
+        var loaded = SaveSerializer.Deserialize("""{"version":1,"rescuedRobots":["robot-1","robot-2","robot-3","robot-4","robot-5"]}""");
+
+        Assert.Equal(LoadStatus.Loaded, loaded.Status);
+        Assert.True(loaded.Station.CelebrationPending);
+    }
+
+    [Fact]
+    public void A_celebration_flag_that_is_not_true_or_false_makes_the_save_broken()
+    {
+        var loaded = SaveSerializer.Deserialize("""{"version":1,"rescuedRobots":["robot-1"],"celebrated":"yes"}""");
+
+        Assert.Equal(LoadStatus.Broken, loaded.Status);
     }
 
     [Fact]

@@ -180,4 +180,55 @@ public class StationTests
 
         Assert.True(list.IsReadOnly);
     }
+
+    [Fact]
+    public void The_celebration_is_pending_only_once_all_five_robots_are_rescued()
+    {
+        var station = new HomeStation();
+        for (var i = 1; i <= 4; i++)
+        {
+            station.Rescue($"robot-{i}");
+            Assert.False(station.CelebrationPending);
+        }
+
+        station.Rescue("robot-5");
+
+        Assert.True(station.CelebrationPending);
+    }
+
+    [Fact]
+    public void Marking_the_celebration_as_shown_clears_it_for_good()
+    {
+        var station = HomeStation.Restore(["robot-1", "robot-2", "robot-3", "robot-4", "robot-5"]);
+
+        station.MarkCelebrated();
+
+        Assert.False(station.CelebrationPending);
+        Assert.True(station.CelebrationShown);
+    }
+
+    [Fact]
+    public void Marking_the_celebration_before_the_station_is_complete_does_nothing()
+    {
+        var station = new HomeStation();
+        station.Rescue("robot-1");
+
+        station.MarkCelebrated();
+        for (var i = 2; i <= 5; i++)
+        {
+            station.Rescue($"robot-{i}");
+        }
+
+        Assert.False(station.CelebrationShown);
+        Assert.True(station.CelebrationPending);
+    }
+
+    [Fact]
+    public void A_station_restored_as_already_celebrated_does_not_celebrate_again()
+    {
+        var station = HomeStation.Restore(["robot-1", "robot-2", "robot-3", "robot-4", "robot-5"], celebrationShown: true);
+
+        Assert.False(station.CelebrationPending);
+        Assert.True(station.IsComplete);
+    }
 }

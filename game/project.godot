@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Robot Rescue"
-run/main_scene="res://scenes/Puzzle/PuzzleScreen.tscn"
+run/main_scene="res://scenes/Station/StationScreen.tscn"
 config/icon="res://icon.svg"
 config/features=PackedStringArray("4.7", "C#", "Mobile")
 
