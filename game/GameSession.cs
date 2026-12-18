@@ -57,6 +57,13 @@ public static class GameSession
         }
     }
 
+    /// <summary>Switches sound on or off. It is saved, so it stays that way after a restart.</summary>
+    public static void SetSound(bool on)
+    {
+        Station.SetSound(on);
+        Store.Save(Station);
+    }
+
     private static SaveStore Store =>
         _store ??= new SaveStore(new FileSaveStorage(System.IO.Path.Combine(OS.GetUserDataDir(), "save.json")));
 

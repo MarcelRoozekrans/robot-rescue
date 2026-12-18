@@ -80,6 +80,9 @@ public partial class StationScreen : Control
         _rescue.Visible = false;
     }
 
+    /// <summary>The switch shows what is now the case: sound on or sound off.</summary>
+    private static string SoundLabel() => GameSession.Station.SoundOn ? "station.sound_on" : "station.sound_off";
+
     /// <summary>The place picture over the whole screen; one tap anywhere closes it.</summary>
     private void ShowPlace(string placeKey)
     {
@@ -141,6 +144,15 @@ public partial class StationScreen : Control
         _message.AddThemeColorOverride("font_color", Palette.Outline);
         header.AddChild(_shard);
         header.AddChild(_message);
+        var sound = new Button { CustomMinimumSize = new Vector2(0, 100) };
+        sound.AddThemeFontSizeOverride("font_size", 40);
+        sound.Text = SoundLabel();
+        sound.Pressed += () =>
+        {
+            GameSession.SetSound(!GameSession.Station.SoundOn);
+            sound.Text = SoundLabel();
+        };
+        header.AddChild(sound);
         column.AddChild(header);
 
         _cards = [.. Core.Station.StationRooms.Order.Select(_ => new RoomCard())];

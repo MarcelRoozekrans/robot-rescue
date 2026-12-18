@@ -143,7 +143,19 @@ public static class PuzzleRules
             return blocked;
         }
 
-        return new MoveResult(next, outcome, rescued, definition.IsGate(target));
+        return new MoveResult(next, outcome, rescued, definition.IsGate(target), OpensDoor(definition, state, next));
+    }
+
+    private static bool OpensDoor(PuzzleDefinition definition, PuzzleState before, PuzzleState after)
+    {
+        foreach (var door in definition.Doors)
+        {
+            if (!IsDoorOpen(definition, before, door) && IsDoorOpen(definition, after, door))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static bool IsWalkable(PuzzleDefinition definition, PuzzleState state, Position p)
