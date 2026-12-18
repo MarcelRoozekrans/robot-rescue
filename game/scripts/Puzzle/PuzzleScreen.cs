@@ -186,6 +186,7 @@ public partial class PuzzleScreen : Control
         };
         _instruction.AddThemeFontSizeOverride("font_size", 52);
         _instruction.AddThemeColorOverride("font_color", Palette.Outline);
+        Readable(_instruction);
         _instructionRow.AddChild(_icon);
         _instructionRow.AddChild(_instruction);
         column.AddChild(_instructionRow);
@@ -202,6 +203,7 @@ public partial class PuzzleScreen : Control
         _message = new Label { HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(0, 70) };
         _message.AddThemeFontSizeOverride("font_size", 56);
         _message.AddThemeColorOverride("font_color", Palette.Outline);
+        Readable(_message);
         column.AddChild(_message);
 
         var actions = new HBoxContainer();
@@ -241,5 +243,12 @@ public partial class PuzzleScreen : Control
         var button = new Button { Text = key, CustomMinimumSize = new Vector2(width, height) };
         button.AddThemeFontSizeOverride("font_size", 52);
         return button;
+    }
+
+    /// <summary>A light outline keeps dark text readable on the place picture behind the puzzle.</summary>
+    private static void Readable(Label label)
+    {
+        label.AddThemeColorOverride("font_outline_color", Palette.BgBase);
+        label.AddThemeConstantOverride("outline_size", 16);
     }
 }
