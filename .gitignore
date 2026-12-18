@@ -11,3 +11,6 @@ bin/
 obj/
 *.user
 .vs/
+
+# AI test run reports
+ai-run-reports/

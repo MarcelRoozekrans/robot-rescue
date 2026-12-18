@@ -14,11 +14,13 @@ Phase 1 is Home Rock: the first planet, playable from the first to the last robo
 ## Layout
 
 ```
-RobotRescue.sln                   solution for the library, the tests, the test server and the game project
+RobotRescue.sln                   solution for the library, the tests, the test tools and the game project
 src/RobotRescue.Core/             game rules in plain .NET 9, no reference to Godot
 tools/RobotRescue.TestMcp/        an MCP server that lets an AI agent play Home Rock without the game screens
+tools/RobotRescue.AiRun/          one command that lets Claude play Home Rock and writes a report, by hand only
 tests/RobotRescue.Core.Tests/     xUnit tests for the core library
 tests/RobotRescue.TestMcp.Tests/  tests for the MCP server
+tests/RobotRescue.AiRun.Tests/    tests for the AI run, without any API call
 game/                             the Godot 4.7 C# project: scenes, scripts and the Android export preset
 docs/                             specs, decisions and the Android export steps
 art/style-pack/                   the art style and the asset log
@@ -77,6 +79,10 @@ Tools:
 | `get_station` | The five station rooms and which robots are in them |
 
 Solving the last puzzle of a robot rescues it in the station, as in the game. Wrong requests, such as a move before a puzzle is started, are answered with text that starts with `Error`. The grid is plain text, the same characters as the puzzle files, with doors, buttons and heavy crates explained under it, because a crate can cover a button.
+
+## AI test run
+
+`tools/RobotRescue.AiRun` lets Claude Haiku 5.5 play every puzzle through the test interface and writes a report of stuck or unfair puzzles. It costs money, needs `ANTHROPIC_API_KEY` and is started by hand; it never runs in CI. See [docs/ai-test-run.md](docs/ai-test-run.md).
 
 To export the game to a phone, see [docs/android-export.md](docs/android-export.md).
 
