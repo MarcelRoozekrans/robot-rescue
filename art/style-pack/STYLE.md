@@ -11,7 +11,8 @@
   - `spark` #FFE066: the Spark shard and its glow only
 - **Always**:
   - Robots and Bolt: slight three-quarter front view, turned about 20 degrees to the right, drawn as separate parts (head, body, arms, legs or treads) laid out side by side for 2D skeletal animation, transparent background.
-  - Tiles, crates and rooms: three-quarter top-down view at about 30 degrees, the same angle everywhere.
+  - Puzzle pieces (tiles, crates, walls, doors, buttons, gate, fog, lamp plates): straight from above, so they match the square grid.
+  - Rooms, places, the map and story pictures: three-quarter top-down view at about 30 degrees.
   - Single objects: one subject, centred, transparent background, no ground shadow.
   - Saturated colours on what you play with, calm colours behind it. A state is never shown in colour alone.
 - **Never**: text, letters, numbers, logos or brand marks; weapons, fighting, damage or anything scary; real people or faces of people; characters or designs from existing games or films; photorealism, 3D render look, gradients, painterly texture; colours outside the palette.
