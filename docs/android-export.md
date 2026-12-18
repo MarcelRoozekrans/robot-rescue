@@ -6,12 +6,12 @@ How to export the Godot project in `game/` to an APK and run it on an Android ph
 
 | Part | Version |
 | --- | --- |
-| Godot | 4.7 stable, .NET (mono) edition (`4.7.stable.mono.official.5b4e0cb0f`) |
-| Godot.NET.Sdk | 4.7.0 |
-| Target framework | `net9.0` (SDK pinned to 9.x in `global.json`) |
-| Export templates | 4.7.stable.mono |
+| Godot | 4.8 stable, .NET (mono) edition |
+| Godot.NET.Sdk | 4.8.0 |
+| Target framework | `net10.0` (SDK pinned to 10.x in `global.json`) |
+| Export templates | 4.8.stable.mono |
 | JDK | Temurin 17 |
-| Android SDK | platform-tools, build-tools 35.0.1, platform android-35, cmdline-tools latest, CMake 3.10.2.4988404, NDK 28.1.13356709 |
+| Android SDK | platform-tools, build-tools 36.1.0, platform android-36, cmdline-tools latest, CMake 3.22.1, NDK 29.0.14206865 |
 | Renderer | Mobile (Vulkan) |
 | ABI | arm64-v8a only |
 | Package name | `nl.robotrescue.game` |
@@ -19,7 +19,7 @@ How to export the Godot project in `game/` to an APK and run it on an Android ph
 ## Steps
 
 1. Run `scripts\bootstrap-windows.ps1` once. It installs the tools above and sets the environment variables. Open a new terminal afterwards.
-2. Make Godot know the SDK paths: in the editor, Editor Settings > Export > Android, set the Java SDK path (the JDK 17 folder) and the Android SDK path (`%LOCALAPPDATA%\RobotRescue\tools\android-sdk`). Headless exports read the same two settings from `%APPDATA%\Godot\editor_settings-4.7.tres`.
+2. Make Godot know the SDK paths: in the editor, Editor Settings > Export > Android, set the Java SDK path (the JDK 17 folder) and the Android SDK path (`%LOCALAPPDATA%\RobotRescue\tools\android-sdk`). Headless exports read the same two settings from `%APPDATA%\Godot\editor_settings-4.8.tres`.
 3. Build the C# project and import the resources:
 
    ```powershell
@@ -52,7 +52,7 @@ The spike scene was a counter that went up on every tap. It has been replaced by
 - The debug keystore comes from the environment variables set by the bootstrap script (`GODOT_ANDROID_KEYSTORE_DEBUG_*`).
 - Godot prints "Exporting to Android when using C#/.NET is experimental". The export still completes.
 - Some phones refuse `adb install` until the install is allowed on the phone itself (`INSTALL_FAILED_USER_RESTRICTED`). On many phones this is the developer option "Install via USB" (sometimes called "USB debugging (Security settings)"), or a prompt on the screen that must be accepted.
-- Without `global.json`, a machine with a newer .NET SDK builds the project with that SDK. The project still targets `net9.0`, but the pin keeps builds the same everywhere.
+- Without `global.json`, a machine with a newer .NET SDK builds the project with that SDK. The project still targets `net10.0`, but the pin keeps builds the same everywhere.
 
 ## Result
 

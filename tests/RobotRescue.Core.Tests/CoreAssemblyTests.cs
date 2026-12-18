@@ -14,10 +14,10 @@ public class CoreAssemblyTests
     }
 
     [Fact]
-    public void Core_targets_net9()
+    public void Core_targets_net10()
     {
         var target = AssemblyMarker.Assembly.GetCustomAttribute<System.Runtime.Versioning.TargetFrameworkAttribute>();
 
-        Assert.Equal(".NETCoreApp,Version=v9.0", target?.FrameworkName);
+        Assert.Equal(".NETCoreApp,Version=v10.0", target?.FrameworkName);
     }
 }
