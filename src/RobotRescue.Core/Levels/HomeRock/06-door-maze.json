@@ -1,6 +1,7 @@
 {
   "name": "door-maze",
   "robot": "robot-3",
+  "needs": ["push", "door"],
   "rows": [
     ".R.#...",
     "...#.##",

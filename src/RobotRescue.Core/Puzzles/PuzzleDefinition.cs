@@ -26,10 +26,11 @@ public sealed class PuzzleDefinition
     private readonly bool[,] _lamps;
 
     private PuzzleDefinition(
-        int width, int height, bool[,] walls, int[,] buttons, int[,] doors, bool[,] gates, bool[,] lamps,
+        IReadOnlyList<string> rows, int width, int height, bool[,] walls, int[,] buttons, int[,] doors, bool[,] gates, bool[,] lamps,
         ImmutableArray<Position> fog, Position boltStart, ImmutableArray<Crate> startCrates,
         ImmutableArray<Position> robots)
     {
+        Rows = [.. rows];
         Width = width;
         Height = height;
         _walls = walls;
@@ -46,6 +47,9 @@ public sealed class PuzzleDefinition
         Lamps = [.. AllPositions().Where(p => lamps[p.X, p.Y])];
         StartState = new PuzzleState(boltStart, startCrates, 0);
     }
+
+    /// <summary>The text rows the puzzle was read from.</summary>
+    public ImmutableArray<string> Rows { get; }
 
     public int Width { get; }
 
@@ -215,6 +219,6 @@ public sealed class PuzzleDefinition
         }
 
         return new PuzzleDefinition(
-            width, height, walls, buttons, doors, gates, lamps, [.. fog], bolt.Value, [.. crates], [.. robots]);
+            rows, width, height, walls, buttons, doors, gates, lamps, [.. fog], bolt.Value, [.. crates], [.. robots]);
     }
 }

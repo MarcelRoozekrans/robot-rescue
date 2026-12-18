@@ -4,8 +4,10 @@ using RobotRescue.Core.Puzzles;
 namespace RobotRescue.Core.Levels;
 
 /// <summary>
-/// Reads a puzzle from its JSON data file: <c>{ "name": "...", "robot": "robot-1", "rows": ["@.R"] }</c>.
-/// The rows use the text layout of <see cref="PuzzleDefinition.Parse"/>.
+/// Reads a puzzle from its JSON data file:
+/// <c>{ "name": "...", "robot": "robot-1", "needs": ["push"], "rows": ["@$.R"] }</c>.
+/// The rows use the text layout of <see cref="PuzzleDefinition.Parse"/>. <c>needs</c> is optional and lists
+/// what the puzzle cannot be solved without: <c>push</c>, <c>door</c>, <c>heavy</c> or <c>lamp</c>.
 /// </summary>
 public static class LevelLoader
 {
@@ -43,9 +45,17 @@ public static class LevelLoader
             throw new FormatException($"{source}: a puzzle needs rows.");
         }
 
+        var needs = new List<PuzzleNeed>();
+        foreach (var need in file.Needs ?? [])
+        {
+            var name = Enum.GetNames<PuzzleNeed>().FirstOrDefault(n => n.Equals(need, StringComparison.OrdinalIgnoreCase))
+                ?? throw new FormatException($"{source}: unknown need '{need}'; use push, door, heavy or lamp.");
+            needs.Add(Enum.Parse<PuzzleNeed>(name));
+        }
+
         try
         {
-            return new NamedPuzzle(file.Name, PuzzleDefinition.Parse(file.Rows), file.Robot);
+            return new NamedPuzzle(file.Name, PuzzleDefinition.Parse(file.Rows), file.Robot) { Needs = needs };
         }
         catch (ArgumentException e)
         {
@@ -53,5 +63,5 @@ public static class LevelLoader
         }
     }
 
-    private sealed record LevelFile(string? Name, string? Robot, string[]? Rows);
+    private sealed record LevelFile(string? Name, string? Robot, string[]? Needs, string[]? Rows);
 }

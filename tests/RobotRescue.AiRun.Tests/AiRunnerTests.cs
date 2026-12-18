@@ -241,7 +241,7 @@ public class AiRunnerTests
         var text = ReportWriter.Render(report);
 
         Assert.Contains("The run did not finish.", text);
-        Assert.Contains($"Not played: puzzle 2, 3, 4, 5, 6, 7, 8.", text);
+        Assert.Contains($"Not played: puzzle {string.Join(", ", Enumerable.Range(2, PuzzleCount - 1))}.", text);
         Assert.Equal(1, text.Split('\n').Count(l => l.StartsWith("- Puzzle ", StringComparison.Ordinal)));
     }
 
@@ -275,6 +275,6 @@ public class AiRunnerTests
         var (_, _, log) = await Run(new ScriptedModels((_, _) => new SolverSession()));
 
         Assert.Equal(PuzzleCount, log.Count);
-        Assert.StartsWith("Puzzle 1 first-steps, Claude Haiku 5.5: solved", log[0]);
+        Assert.StartsWith("Puzzle 1 first-walk, Claude Haiku 5.5: solved", log[0]);
     }
 }

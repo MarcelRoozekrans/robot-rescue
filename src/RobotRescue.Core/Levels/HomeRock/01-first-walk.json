@@ -1,9 +1,10 @@
 {
-  "name": "first-steps",
+  "name": "first-walk",
   "robot": "robot-1",
+  "needs": [],
   "rows": [
     "@..",
     ".#.",
-    "..R"
+    "..>"
   ]
 }

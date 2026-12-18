@@ -76,5 +76,8 @@ msgstr "Zet een kist op de knop"
 msgid "puzzle.instruction_heavy"
 msgstr "Met de knop kun je de grote kist duwen"
 
+msgid "puzzle.instruction_fog"
+msgstr "Zet de lamp aan en de mist verdwijnt"
+
 msgid "puzzle.instruction_two"
 msgstr "Red allebei de robots"

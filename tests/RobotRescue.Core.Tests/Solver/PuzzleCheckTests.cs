@@ -71,4 +71,44 @@ public class PuzzleCheckTests
 
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
+
+    private static NamedPuzzle Needing(string[] rows, params PuzzleNeed[] needs) =>
+        new("test", Def(rows)) { Needs = needs };
+
+    [Theory]
+    [InlineData(PuzzleNeed.Push, new[] { "@$.R", "...." })]           // can walk around the crate
+    [InlineData(PuzzleNeed.Door, new[] { "@.R", "1a." })]              // the door is not on the way
+    [InlineData(PuzzleNeed.Heavy, new[] { "1A..", "@..R" })]           // the heavy crate is not on the way
+    [InlineData(PuzzleNeed.Lamp, new[] { "@.>", "*~." })]              // the fog is not on the way
+    public void The_check_fails_a_puzzle_that_can_be_solved_without_what_it_needs(PuzzleNeed need, string[] rows)
+    {
+        var report = PuzzleCheck.Run(Needing(rows, need));
+
+        Assert.False(report.Passes);
+        Assert.Single(report.Problems);
+        Assert.StartsWith("can be solved without", report.Problems[0]);
+    }
+
+    [Theory]
+    [InlineData(PuzzleNeed.Push, new[] { "@$.", "#.#", "#R#" })]       // the crate has to move out of the corridor
+    [InlineData(PuzzleNeed.Door, new[] { "@$1", "#a#", "#R#" })]       // the only way is through the door
+    [InlineData(PuzzleNeed.Heavy, new[] { "1$@", ".A.", "#.#", "#R#" })]     // the heavy crate blocks the only way down
+    [InlineData(PuzzleNeed.Lamp, new[] { "@.~>", "#*##" })]            // the fog closes the only way
+    public void The_check_passes_a_puzzle_that_cannot_be_solved_without_what_it_needs(PuzzleNeed need, string[] rows)
+    {
+        var report = PuzzleCheck.Run(Needing(rows, need));
+
+        Assert.True(report.Passes, report.ToString());
+    }
+
+    [Fact]
+    public void Without_turns_unmoved_crates_and_closed_doors_into_walls_and_unlit_lamps_into_floor()
+    {
+        var def = Def("@$A1a*>", "~......");
+
+        Assert.Equal(["@##1a*>", "~......"], PuzzleCheck.Without(def, PuzzleNeed.Push).Rows.ToArray());
+        Assert.Equal(["@$A1#*>", "~......"], PuzzleCheck.Without(def, PuzzleNeed.Door).Rows.ToArray());
+        Assert.Equal(["@$#1a*>", "~......"], PuzzleCheck.Without(def, PuzzleNeed.Heavy).Rows.ToArray());
+        Assert.Equal(["@$A1a.>", "~......"], PuzzleCheck.Without(def, PuzzleNeed.Lamp).Rows.ToArray());
+    }
 }

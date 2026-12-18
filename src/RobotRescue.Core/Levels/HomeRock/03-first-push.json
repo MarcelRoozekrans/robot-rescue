@@ -1,0 +1,10 @@
+{
+  "name": "first-push",
+  "robot": "robot-2",
+  "needs": ["push"],
+  "rows": [
+    "..#..",
+    "#....",
+    "@$..>"
+  ]
+}

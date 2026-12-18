@@ -10,7 +10,8 @@ namespace RobotRescue.TestMcp;
 public static class GridText
 {
     public const string Legend =
-        "Legend: # wall, . floor, @ Bolt, $ crate, A-I heavy crate, R stuck robot, 1-9 button, a-i closed door, _ open door. " +
+        "Legend: # wall, . floor, @ Bolt, $ crate, A-I heavy crate, R stuck robot, > gate, ~ fog, * lamp plate, " +
+        "1-9 button, a-i closed door, _ open door. " +
         "Button 1, door a and heavy crate A belong to one channel, and so on for 2 and b and B.";
 
     public static string Render(PuzzleDefinition definition, PuzzleState state)
@@ -28,7 +29,14 @@ public static class GridText
         text.AppendLn(Legend);
         text.AppendLn($"Bolt at {At(state.Bolt)}.");
         text.AppendLn($"Crates: {Describe(state.Crates.Select(c => $"{CrateChar(c)} {At(c.Position)}"))}.");
-        text.AppendLn($"Stuck robots: {Describe(StuckRobots(definition, state).Select(At))}.");
+        text.AppendLn(definition.EndsAtGate
+            ? $"Goal: reach a gate at {Describe(definition.Gates.Select(At))}."
+            : $"Stuck robots: {Describe(StuckRobots(definition, state).Select(At))}.");
+        if (!definition.Fog.IsEmpty || !definition.Lamps.IsEmpty)
+        {
+            text.AppendLn($"Fog: {Describe(definition.Fog.Where(f => PuzzleRules.IsFoggy(definition, state, f)).Select(At))}. " +
+                $"Lamp plates: {Describe(definition.Lamps.Select(At))}.");
+        }
 
         foreach (var channel in Channels(definition, state))
         {
@@ -51,6 +59,18 @@ public static class GridText
         if (robot >= 0 && !state.IsRobotRescued(robot))
         {
             return 'R';
+        }
+        if (PuzzleRules.IsFoggy(definition, state, p))
+        {
+            return '~';
+        }
+        if (definition.IsGate(p))
+        {
+            return '>';
+        }
+        if (definition.IsLamp(p))
+        {
+            return '*';
         }
         var door = definition.DoorChannelAt(p);
         if (door != 0)

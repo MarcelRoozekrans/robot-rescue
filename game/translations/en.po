@@ -76,5 +76,8 @@ msgstr "Put a crate on the button"
 msgid "puzzle.instruction_heavy"
 msgstr "The button makes the big crate pushable"
 
+msgid "puzzle.instruction_fog"
+msgstr "Light the lamp to clear the fog"
+
 msgid "puzzle.instruction_two"
 msgstr "Rescue both robots"

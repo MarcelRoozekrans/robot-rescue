@@ -29,9 +29,9 @@ public class HomeRockPuzzleTests
     }
 
     [Fact]
-    public void Home_Rock_has_at_least_8_puzzles_with_unique_names_in_numbered_files()
+    public void Home_Rock_has_10_puzzles_with_unique_names_in_numbered_files()
     {
-        Assert.True(Puzzles.Count >= 8);
+        Assert.Equal(10, Puzzles.Count);
         Assert.Equal(Puzzles.Count, Puzzles.Select(p => p.Name).Distinct().Count());
         Assert.Equal(
             HomeRockPuzzles.Files.Select(f => f.FileName).OrderBy(n => n, StringComparer.Ordinal),
@@ -79,26 +79,26 @@ public class HomeRockPuzzleTests
     }
 
     [Fact]
-    public void Each_puzzle_adds_at_most_one_new_element_compared_with_the_puzzle_before()
+    public void Each_puzzle_adds_at_most_one_element_that_no_earlier_puzzle_had()
     {
-        for (var i = 1; i < Puzzles.Count; i++)
+        var seen = new HashSet<PuzzleElement>();
+        foreach (var puzzle in Puzzles)
         {
-            var added = PuzzleElements.Of(Puzzles[i].Definition).Except(PuzzleElements.Of(Puzzles[i - 1].Definition)).ToList();
+            var added = PuzzleElements.Of(puzzle.Definition).Where(e => !seen.Contains(e)).ToList();
 
-            Assert.True(
-                added.Count <= 1,
-                $"{Puzzles[i].Name} adds {string.Join(", ", added)} compared with {Puzzles[i - 1].Name}.");
+            Assert.True(added.Count <= 1, $"{puzzle.Name} adds {string.Join(", ", added)}.");
+            seen.UnionWith(added);
         }
     }
 
     [Fact]
-    public void The_first_puzzle_has_no_crates_doors_or_second_robot()
+    public void The_first_puzzle_has_no_crates_doors_fog_or_second_robot()
     {
         Assert.Empty(PuzzleElements.Of(Puzzles[0].Definition));
     }
 
     [Fact]
-    public void The_four_elements_are_each_introduced_once_in_order()
+    public void The_five_elements_are_each_introduced_once_in_order()
     {
         var introduced = new List<PuzzleElement>();
         var seen = new HashSet<PuzzleElement>();
@@ -110,83 +110,48 @@ public class HomeRockPuzzleTests
             }
         }
 
-        Assert.Equal([PuzzleElement.Crate, PuzzleElement.Door, PuzzleElement.HeavyCrate, PuzzleElement.SecondRobot], introduced);
+        Assert.Equal(
+            [PuzzleElement.Crate, PuzzleElement.Door, PuzzleElement.HeavyCrate, PuzzleElement.FogAndLamp, PuzzleElement.SecondRobot],
+            introduced);
     }
 
     [Fact]
-    public void The_shortest_solution_of_a_puzzle_uses_the_element_it_introduces()
+    public void The_first_puzzle_of_each_pair_ends_at_a_gate_and_the_second_at_its_robot()
     {
-        var seen = new HashSet<PuzzleElement>();
-        foreach (var puzzle in Puzzles)
+        for (var i = 0; i < Puzzles.Count; i += 2)
         {
-            var usage = Usage.Of(puzzle.Definition);
-            foreach (var element in PuzzleElements.Of(puzzle.Definition).Where(seen.Add))
-            {
-                var used = element switch
-                {
-                    PuzzleElement.Crate => usage.Pushes > 0,
-                    PuzzleElement.Door => usage.DoorSquaresWalked > 0,
-                    PuzzleElement.HeavyCrate => usage.HeavyPushes > 0,
-                    PuzzleElement.SecondRobot => puzzle.Definition.Robots.Length >= 2,
-                    _ => false,
-                };
-                Assert.True(used, $"{puzzle.Name} introduces {element} but its shortest solution does not need it.");
-            }
+            Assert.Equal(Puzzles[i].RobotKey, Puzzles[i + 1].RobotKey);
+            Assert.True(Puzzles[i].Definition.EndsAtGate, Puzzles[i].Name);
+            Assert.False(Puzzles[i + 1].Definition.EndsAtGate, Puzzles[i + 1].Name);
         }
+        Assert.Equal(2, Puzzles[^1].Definition.Robots.Length);
+    }
+
+    [Theory]
+    [InlineData(1, new string[0], 4)]
+    [InlineData(2, new string[0], 8)]
+    [InlineData(3, new[] { "push" }, 6)]
+    [InlineData(4, new[] { "push" }, 10)]
+    [InlineData(5, new[] { "push", "door" }, 10)]
+    [InlineData(6, new[] { "push", "door" }, 14)]
+    [InlineData(7, new[] { "push", "heavy" }, 12)]
+    [InlineData(8, new[] { "push", "heavy" }, 14)]
+    [InlineData(9, new[] { "push", "lamp" }, 11)]
+    [InlineData(10, new[] { "push", "door", "lamp" }, 15)]
+    public void Each_puzzle_needs_what_the_spec_says_and_takes_its_shortest_number_of_moves(int number, string[] needs, int shortest)
+    {
+        var puzzle = Puzzles[number - 1];
+
+        Assert.Equal(needs, puzzle.Needs.Select(n => n.ToString().ToLowerInvariant()));
+        Assert.Equal(shortest, PuzzleSolver.Solve(puzzle.Definition).Moves.Count);
     }
 
     [Fact]
-    public void A_puzzle_with_doors_cannot_be_solved_when_its_doors_are_walls()
+    public void The_level_files_hold_exactly_the_grids_of_the_spec_in_its_order()
     {
-        foreach (var (name, rows) in RowsPerFile().Where(f => f.Rows.Any(r => r.Any(c => c is >= 'a' and <= 'i'))))
-        {
-            var closed = rows.Select(r => new string(r.Select(c => c is >= 'a' and <= 'i' ? '#' : c).ToArray())).ToArray();
+        var spec = SpecGrids.Read(Path.Combine(RobotRescue.Core.Tests.Translations.RepoPaths.Root, "docs", "specs", "home-rock-in-ten-puzzles-one-pair-per-robot.md"));
 
-            Assert.False(PuzzleSolver.Solve(PuzzleDefinition.Parse(closed)).IsSolvable, name);
-        }
-    }
-
-    [Fact]
-    public void A_puzzle_with_a_heavy_crate_cannot_be_solved_when_the_heavy_crate_is_a_wall()
-    {
-        foreach (var (name, rows) in RowsPerFile().Where(f => f.Rows.Any(r => r.Any(c => c is >= 'A' and <= 'I'))))
-        {
-            var fixedCrate = rows.Select(r => new string(r.Select(c => c is >= 'A' and <= 'I' ? '#' : c).ToArray())).ToArray();
-
-            Assert.False(PuzzleSolver.Solve(PuzzleDefinition.Parse(fixedCrate)).IsSolvable, name);
-        }
-    }
-
-    private static IEnumerable<(string Name, string[] Rows)> RowsPerFile() =>
-        HomeRockPuzzles.Files.Select(f =>
-        {
-            using var doc = System.Text.Json.JsonDocument.Parse(f.Json);
-            return (f.FileName, doc.RootElement.GetProperty("rows").EnumerateArray().Select(r => r.GetString()!).ToArray());
-        });
-}
-
-internal readonly record struct Usage(int Pushes, int HeavyPushes, int DoorSquaresWalked)
-{
-    public static Usage Of(PuzzleDefinition def)
-    {
-        var game = new PuzzleGame(def);
-        int pushes = 0, heavy = 0, doors = 0;
-        foreach (var move in PuzzleSolver.Solve(def).Moves)
-        {
-            var result = game.Move(move);
-            if (result.Outcome == MoveOutcome.Pushed)
-            {
-                pushes++;
-                if (game.State.CrateAt(game.State.Bolt.Step(move)) is { IsHeavy: true })
-                {
-                    heavy++;
-                }
-            }
-            if (def.DoorChannelAt(game.State.Bolt) != 0)
-            {
-                doors++;
-            }
-        }
-        return new Usage(pushes, heavy, doors);
+        Assert.Equal(["1A", "1B", "2A", "2B", "3A", "3B", "4A", "4B", "5A", "5B"], spec.Keys);
+        Assert.Equal(spec.Values.Select(rows => string.Join("/", rows)), Puzzles.Select(p => string.Join("/", p.Definition.Rows)));
     }
 }

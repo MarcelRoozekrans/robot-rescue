@@ -1,0 +1,12 @@
+{
+  "name": "two-robots-in-the-fog",
+  "robot": "robot-5",
+  "needs": ["push", "door", "lamp"],
+  "rows": [
+    ".~.~.#~",
+    ".~Ra.@.",
+    "#$~~.R~",
+    "1.$~...",
+    ".#..*.."
+  ]
+}

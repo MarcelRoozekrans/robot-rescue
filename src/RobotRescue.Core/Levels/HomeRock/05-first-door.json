@@ -1,8 +1,9 @@
 {
   "name": "first-door",
   "robot": "robot-3",
+  "needs": ["push", "door"],
   "rows": [
-    "1..aR",
+    "1..a>",
     "..#..",
     "...#.",
     "$...#",

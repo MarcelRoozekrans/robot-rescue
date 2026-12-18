@@ -49,7 +49,7 @@ public class ServerTests : IAsyncLifetime
     {
         var definition = HomeRockPuzzles.All[0].Definition;
         var started = await Call("start_puzzle", new() { ["number"] = 1 });
-        Assert.StartsWith("Started puzzle 1 of 8: first-steps", started);
+        Assert.StartsWith("Started puzzle 1 of 10: first-walk", started);
 
         var direct = new PuzzleGame(definition);
         foreach (var move in PuzzleSolver.Solve(definition).Moves)
@@ -89,7 +89,7 @@ public class ServerTests : IAsyncLifetime
     [Fact]
     public async Task The_list_and_the_hint_work_over_the_protocol()
     {
-        Assert.Contains("1. first-steps", await Call("list_puzzles"));
+        Assert.Contains("1. first-walk", await Call("list_puzzles"));
 
         await Call("start_puzzle");
         Assert.StartsWith("Hint: move ", await Call("get_hint"));
