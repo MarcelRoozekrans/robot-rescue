@@ -26,19 +26,19 @@ msgid "room.repair-bay"
 msgstr "Repair bay"
 
 msgid "robot.robot-1"
-msgstr "Sparky"
+msgstr "Blink"
 
 msgid "robot.robot-2"
-msgstr "Whirr"
+msgstr "Stack"
 
 msgid "robot.robot-3"
-msgstr "Bumble"
+msgstr "Pip"
 
 msgid "robot.robot-4"
-msgstr "Zip"
+msgstr "Hook"
 
 msgid "robot.robot-5"
-msgstr "Clank"
+msgstr "Hum"
 
 msgid "place.crash-crater"
 msgstr "Crash Crater"

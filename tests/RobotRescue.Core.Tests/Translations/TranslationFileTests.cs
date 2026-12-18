@@ -139,4 +139,16 @@ public class TranslationFileTests
             }
         }
     }
+
+    [Fact]
+    public void The_five_robots_have_their_story_names_the_same_in_both_languages()
+    {
+        string[] names = ["Blink", "Stack", "Pip", "Hook", "Hum"];
+
+        foreach (var language in Languages)
+        {
+            var entries = Load(language).Entries;
+            Assert.Equal(names, Enumerable.Range(1, 5).Select(i => entries[TranslationKeys.Robot($"robot-{i}")]));
+        }
+    }
 }
