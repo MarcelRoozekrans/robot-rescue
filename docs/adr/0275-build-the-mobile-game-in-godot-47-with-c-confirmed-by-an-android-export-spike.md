@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted (2026-12-17)
+accepted (2026-12-17); engine version changed to Godot 4.8 with .NET 10 by [ADR-278](0278-move-robot-rescue-to-godot-48-and-net-10.md) (2026-12-18)
 
 ## Context
 
