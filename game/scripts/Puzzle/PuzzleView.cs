@@ -24,6 +24,22 @@ public partial class PuzzleView : Control
     /// <summary>The robot waiting in this puzzle, which decides what the stuck robots look like.</summary>
     public string RobotKey { get; set; } = "";
 
+    /// <summary>The face Bolt shows, as the core picks it.</summary>
+    public Core.Faces.BoltFace BoltFace
+    {
+        get => _boltFace;
+        set
+        {
+            if (_boltFace != value)
+            {
+                _boltFace = value;
+                QueueRedraw();
+            }
+        }
+    }
+
+    private Core.Faces.BoltFace _boltFace = Core.Faces.BoltFace.Focused;
+
     public void Show(PuzzleGame game)
     {
         _game = game;
@@ -183,7 +199,7 @@ public partial class PuzzleView : Control
 
     private void DrawBolt(Rect2 tile)
     {
-        RobotArt.Draw(this, tile.GetCenter() + new Vector2(0, -tile.Size.Y * 0.04f), tile.Size.X * 1.05f, "bolt");
+        RobotArt.Draw(this, tile.GetCenter() + new Vector2(0, -tile.Size.Y * 0.04f), tile.Size.X * 1.05f, "bolt", face: _boltFace);
     }
 
     private void DrawHintArrow(Rect2 tile, Direction direction, float line)

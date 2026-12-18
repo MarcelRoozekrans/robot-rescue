@@ -16,6 +16,7 @@ public partial class StationScreen : Control
 {
     private RoomCard[] _cards = [];
     private ShardView _shard = null!;
+    private BoltPortrait _bolt = null!;
     private Label _message = null!;
     private Button _rescue = null!;
 
@@ -33,6 +34,7 @@ public partial class StationScreen : Control
     private void Populate()
     {
         var station = GameSession.Station;
+        _bolt.Face = Core.Faces.BoltFaces.AtStation(station);
         var rooms = station.Rooms;
         var placeOf = HomeRockProgress.Places(HomeRockPuzzles.All, station.RescuedRobots).ToDictionary(p => p.RobotKey, p => p.Key);
         for (var i = 0; i < _cards.Length; i++)
@@ -142,6 +144,8 @@ public partial class StationScreen : Control
         _message = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
         _message.AddThemeFontSizeOverride("font_size", 56);
         _message.AddThemeColorOverride("font_color", Palette.Outline);
+        _bolt = new BoltPortrait { CustomMinimumSize = new Vector2(120, 120), MouseFilter = MouseFilterEnum.Ignore };
+        header.AddChild(_bolt);
         header.AddChild(_shard);
         header.AddChild(_message);
         var sound = new Button { CustomMinimumSize = new Vector2(0, 100) };
