@@ -4,4 +4,7 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>RobotRescue</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\src\RobotRescue.Core\RobotRescue.Core.csproj" />
+  </ItemGroup>
 </Project>

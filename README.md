@@ -11,7 +11,29 @@ Phase 1 is Home Rock: the first planet, playable from the first to the last robo
 - `art/style-pack/`: the art style, its reference image and the asset log.
 - Work is tracked in the [Phase 1: Home Rock milestone](https://github.com/MarcelRoozekrans/robot-rescue/milestone/1). Issues run lowest number first.
 
-The code layout (`src/`, `tests/`, `game/`) is set up in issue #2.
+## Layout
+
+```
+RobotRescue.sln                 solution for the library, the tests and the game project
+src/RobotRescue.Core/           game rules in plain .NET 9, no reference to Godot
+tests/RobotRescue.Core.Tests/   xUnit tests for the core library
+game/                           the Godot 4.7 C# project: scenes, scripts and the Android export preset
+docs/                           specs, decisions and the Android export steps
+art/style-pack/                 the art style and the asset log
+scripts/                        setup scripts
+```
+
+Game rules live in `src/RobotRescue.Core` and never in Godot scripts. The Godot project references the core library; the core library never references Godot, and a test checks that.
+
+## Run the tests
+
+```powershell
+dotnet test RobotRescue.sln
+```
+
+This needs only the .NET 9 SDK (`global.json` pins it to 9.x). Godot is not needed to run the tests. The same command runs in CI on every pull request and on pushes to `main`.
+
+To export the game to a phone, see [docs/android-export.md](docs/android-export.md).
 
 ## Set up a Windows laptop
 
