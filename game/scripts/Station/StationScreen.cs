@@ -131,7 +131,7 @@ public partial class StationScreen : Control
 
         _rescue = new Button { Text = "station.rescue_next", CustomMinimumSize = new Vector2(0, 150) };
         _rescue.AddThemeFontSizeOverride("font_size", 60);
-        _rescue.Pressed += () => Navigation.StartRescue(GetTree());
+        _rescue.Pressed += () => Navigation.OpenMap(GetTree());
         column.AddChild(_rescue);
     }
 }

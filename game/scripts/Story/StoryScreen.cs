@@ -6,8 +6,9 @@ namespace RobotRescue;
 
 /// <summary>
 /// Shows story pictures full screen, one per tap, without words: the opening, or the place before a pair
-/// of puzzles. Pictures are loaded from <c>res://assets/story/&lt;name&gt;.png</c>, so a picture can be
-/// replaced without a code change. Until a picture is there, a plain placeholder panel shows instead.
+/// of puzzles. Pictures are loaded by path (see <see cref="Art.StoryPath"/> and <see cref="Art.PlacePath"/>),
+/// so a picture can be replaced without a code change. Until a picture is there, a plain placeholder panel
+/// shows instead.
 /// Which pictures to show comes from the core (<see cref="Core.Story.HomeRockStory"/>).
 /// </summary>
 public partial class StoryScreen : Control
@@ -23,7 +24,7 @@ public partial class StoryScreen : Control
     private Control _placeholder = null!;
     private bool _finished;
 
-    /// <summary>Opens the story screen with these pictures. <paramref name="done"/> runs after the last tap or a skip.</summary>
+    /// <summary>Opens the story screen with the pictures at these paths. <paramref name="done"/> runs after the last tap or a skip.</summary>
     public static void Play(SceneTree tree, IReadOnlyList<string> pictures, bool skippable, Action<SceneTree> done)
     {
         _pictures = pictures;
@@ -31,8 +32,6 @@ public partial class StoryScreen : Control
         _done = done;
         tree.ChangeSceneToFile(Scene);
     }
-
-    public static string PicturePath(string name) => $"res://assets/story/{name}.png";
 
     public override void _Ready()
     {
@@ -65,8 +64,7 @@ public partial class StoryScreen : Control
             return;
         }
 
-        var path = PicturePath(_pictures[_index]);
-        var texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+        var texture = Art.Optional(_pictures[_index]);
         _picture.Texture = texture;
         _placeholder.Visible = texture is null;
     }

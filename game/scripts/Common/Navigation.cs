@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using RobotRescue.Core.Levels;
 using RobotRescue.Core.Story;
@@ -9,6 +10,7 @@ public static class Navigation
 {
     public const string StationScene = "res://scenes/Station/StationScreen.tscn";
     public const string PuzzleScene = "res://scenes/Puzzle/PuzzleScreen.tscn";
+    public const string MapScene = "res://scenes/Map/MapScreen.tscn";
 
     public static bool HasStation => ResourceLoader.Exists(StationScene);
 
@@ -16,26 +18,25 @@ public static class Navigation
     public static void ReturnToStation(SceneTree tree) =>
         tree.ChangeSceneToFile(HasStation ? StationScene : PuzzleScene);
 
+    /// <summary>The map of Home Rock, where the player picks the next rescue.</summary>
+    public static void OpenMap(SceneTree tree) => tree.ChangeSceneToFile(MapScene);
+
     /// <summary>
-    /// Starts the next rescue. The next puzzle is always the first of a pair, so the picture of its place
-    /// shows first and one tap starts the puzzle.
+    /// Starts a place from the map: the picture of the place, then one tap starts its first puzzle. Only the
+    /// next place can start; any other does nothing.
     /// </summary>
-    public static void StartRescue(SceneTree tree)
+    public static void StartPlace(SceneTree tree, PlaceState place)
     {
-        var puzzles = HomeRockPuzzles.All;
-        var next = HomeRockProgress.NextPuzzleIndex(puzzles, GameSession.Station.RescuedRobots);
-        if (next >= 0 && HomeRockStory.StartsPair(puzzles, next))
+        if (!place.CanStart)
         {
-            StoryScreen.Play(tree, [HomeRockStory.PlaceOf(puzzles, next)], skippable: false,
-                t => t.ChangeSceneToFile(PuzzleScene));
             return;
         }
-        tree.ChangeSceneToFile(PuzzleScene);
+        StoryScreen.Play(tree, [Art.PlacePath(place.Key)], skippable: false, t => t.ChangeSceneToFile(PuzzleScene));
     }
 
     /// <summary>The three opening pictures, then the station. Seeing or skipping them is saved.</summary>
     public static void ShowOpening(SceneTree tree) =>
-        StoryScreen.Play(tree, HomeRockStory.Opening, skippable: true, t =>
+        StoryScreen.Play(tree, [.. HomeRockStory.Opening.Select(Art.StoryPath)], skippable: true, t =>
         {
             GameSession.MarkOpeningSeen();
             ReturnToStation(t);
