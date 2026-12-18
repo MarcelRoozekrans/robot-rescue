@@ -14,13 +14,15 @@ Phase 1 is Home Rock: the first planet, playable from the first to the last robo
 ## Layout
 
 ```
-RobotRescue.sln                 solution for the library, the tests and the game project
-src/RobotRescue.Core/           game rules in plain .NET 9, no reference to Godot
-tests/RobotRescue.Core.Tests/   xUnit tests for the core library
-game/                           the Godot 4.7 C# project: scenes, scripts and the Android export preset
-docs/                           specs, decisions and the Android export steps
-art/style-pack/                 the art style and the asset log
-scripts/                        setup scripts
+RobotRescue.sln                   solution for the library, the tests, the test server and the game project
+src/RobotRescue.Core/             game rules in plain .NET 9, no reference to Godot
+tools/RobotRescue.TestMcp/        an MCP server that lets an AI agent play Home Rock without the game screens
+tests/RobotRescue.Core.Tests/     xUnit tests for the core library
+tests/RobotRescue.TestMcp.Tests/  tests for the MCP server
+game/                             the Godot 4.7 C# project: scenes, scripts and the Android export preset
+docs/                             specs, decisions and the Android export steps
+art/style-pack/                   the art style and the asset log
+scripts/                          setup scripts
 ```
 
 Game rules live in `src/RobotRescue.Core` and never in Godot scripts. The Godot project references the core library; the core library never references Godot, and a test checks that.
@@ -40,6 +42,41 @@ Home Rock puzzles are JSON files in `src/RobotRescue.Core/Levels/HomeRock/`, num
 `#` wall, `.` floor, `@` Bolt, `$` crate, `R` stuck robot, `1`-`9` button, `a`-`i` door, `A`-`I` heavy crate. A button, a door and a heavy crate with the same number or letter position (1, a, A) work together.
 
 A robot may need more than one puzzle; it is rescued when the last puzzle with its `robot` key is solved. The tests check every file: it parses, is solvable, fits in 7 by 7, needs at most 15 moves and adds at most one new element.
+
+## Test interface
+
+`tools/RobotRescue.TestMcp` is an [MCP](https://modelcontextprotocol.io) server over stdio. It plays Home Rock through the core rules, with no game screens, so an AI agent or a script can test the game. It is not part of the app that goes to the phone. It has no rules of its own: every tool calls `RobotRescue.Core`, and the tests compare it with the core.
+
+```powershell
+dotnet run --project tools/RobotRescue.TestMcp
+```
+
+To add it to an MCP client, point the client at that command, for example in a `.mcp.json` file:
+
+```json
+{
+  "mcpServers": {
+    "robot-rescue": {
+      "command": "dotnet",
+      "args": ["run", "--project", "tools/RobotRescue.TestMcp"]
+    }
+  }
+}
+```
+
+Tools:
+
+| Tool | What it does |
+|------|--------------|
+| `list_puzzles` | Lists the puzzles with their number, size and robot, and which robots are rescued |
+| `start_puzzle` | Starts puzzle `number`, or the next puzzle when no number is given |
+| `get_grid` | The current grid as text with a legend, the positions of Bolt, crates and stuck robots, and the state of buttons, doors and heavy crates |
+| `move` | Moves Bolt `up`, `down`, `left` or `right` and returns what happened and the new grid |
+| `get_hint` | The free hint, the next move of a shortest solution |
+| `reset_puzzle` | Puts the puzzle back at its start |
+| `get_station` | The five station rooms and which robots are in them |
+
+Solving the last puzzle of a robot rescues it in the station, as in the game. Wrong requests, such as a move before a puzzle is started, are answered with text that starts with `Error`. The grid is plain text, the same characters as the puzzle files, with doors, buttons and heavy crates explained under it, because a crate can cover a button.
 
 To export the game to a phone, see [docs/android-export.md](docs/android-export.md).
 
