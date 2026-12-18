@@ -35,7 +35,7 @@ public class SaveSerializerTests
     {
         var json = SaveSerializer.Serialize(StationWith("robot-1", "robot-2"));
 
-        Assert.Equal("""{"version":1,"rescuedRobots":["robot-1","robot-2"],"celebrated":false,"openingSeen":false}""", json);
+        Assert.Equal("""{"version":1,"rescuedRobots":["robot-1","robot-2"],"celebrated":false,"openingSeen":false,"soundOn":true}""", json);
         Assert.Equal(1, SaveSerializer.CurrentVersion);
     }
 
@@ -147,5 +147,43 @@ public class SaveSerializerTests
     public void An_opening_field_that_is_not_true_or_false_is_a_broken_save()
     {
         Assert.Equal(LoadStatus.Broken, SaveSerializer.Deserialize("""{"version":1,"rescuedRobots":[],"openingSeen":"yes"}""").Status);
+    }
+
+    [Fact]
+    public void A_new_game_has_sound_on()
+    {
+        Assert.True(new HomeStation().SoundOn);
+        Assert.True(SaveSerializer.Deserialize(null).Station.SoundOn);
+    }
+
+    [Fact]
+    public void Sound_switched_off_stays_off_after_a_save_and_load()
+    {
+        var station = StationWith("robot-1");
+        station.SetSound(false);
+
+        var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(station));
+
+        Assert.False(loaded.Station.SoundOn);
+        Assert.Equal(["robot-1"], loaded.Station.RescuedRobots);
+
+        loaded.Station.SetSound(true);
+        Assert.True(SaveSerializer.Deserialize(SaveSerializer.Serialize(loaded.Station)).Station.SoundOn);
+    }
+
+    [Fact]
+    public void A_save_without_the_sound_field_loads_with_sound_on()
+    {
+        var loaded = SaveSerializer.Deserialize("""{"version":1,"rescuedRobots":["robot-1"],"celebrated":false,"openingSeen":true}""");
+
+        Assert.Equal(LoadStatus.Loaded, loaded.Status);
+        Assert.True(loaded.Station.SoundOn);
+        Assert.True(loaded.Station.OpeningSeen);
+    }
+
+    [Fact]
+    public void A_sound_field_that_is_not_true_or_false_is_a_broken_save()
+    {
+        Assert.Equal(LoadStatus.Broken, SaveSerializer.Deserialize("""{"version":1,"rescuedRobots":[],"soundOn":1}""").Status);
     }
 }

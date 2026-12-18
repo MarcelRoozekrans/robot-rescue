@@ -2,6 +2,7 @@ using Godot;
 using RobotRescue.Core.Levels;
 using RobotRescue.Core.Puzzles;
 using RobotRescue.Core.Solver;
+using RobotRescue.Core.Sounds;
 using RobotRescue.Core.Story;
 
 namespace RobotRescue;
@@ -83,7 +84,11 @@ public partial class PuzzleScreen : Control
         }
 
         _view.ShowHint(null);
-        _game.Move(direction);
+        var result = _game.Move(direction);
+        foreach (var sound in MoveSounds.For(result))
+        {
+            Sounds.Play(GetTree(), sound);
+        }
         _view.Refresh();
 
         if (_game.IsSolved)
