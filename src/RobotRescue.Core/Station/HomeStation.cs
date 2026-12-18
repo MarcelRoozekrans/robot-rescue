@@ -7,6 +7,7 @@ namespace RobotRescue.Core.Station;
 public sealed class HomeStation
 {
     private readonly List<string> _rescued = [];
+    private bool _celebrationShown;
 
     public HomeStation()
     {
@@ -15,6 +16,12 @@ public sealed class HomeStation
 
     /// <summary>The robots in the order they were rescued. The first one lives in the first room.</summary>
     public IReadOnlyList<string> RescuedRobots { get; }
+
+    /// <summary>True once the celebration for the fifth robot has been shown.</summary>
+    public bool CelebrationShown => _celebrationShown;
+
+    /// <summary>True when all five robots are rescued and the celebration has not been shown yet.</summary>
+    public bool CelebrationPending => IsComplete && !_celebrationShown;
 
     public int OpenRoomCount => _rescued.Count;
 
@@ -29,7 +36,7 @@ public sealed class HomeStation
 
     /// <summary>Rebuilds a station from the robots rescued so far, in rescue order.</summary>
     /// <exception cref="ArgumentException">A key is blank, a robot appears twice or there are more than five.</exception>
-    public static HomeStation Restore(IEnumerable<string> rescuedRobots)
+    public static HomeStation Restore(IEnumerable<string> rescuedRobots, bool celebrationShown = false)
     {
         var station = new HomeStation();
         foreach (var robot in rescuedRobots)
@@ -48,7 +55,17 @@ public sealed class HomeStation
             }
             station._rescued.Add(robot);
         }
+        station._celebrationShown = celebrationShown && station.IsComplete;
         return station;
+    }
+
+    /// <summary>The celebration was shown. Does nothing before the station is complete.</summary>
+    public void MarkCelebrated()
+    {
+        if (IsComplete)
+        {
+            _celebrationShown = true;
+        }
     }
 
     /// <summary>A robot was rescued: it opens the next closed room and lives there.</summary>

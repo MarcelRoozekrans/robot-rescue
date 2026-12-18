@@ -1,4 +1,7 @@
 using System.Text.RegularExpressions;
+using RobotRescue.Core.Levels;
+using RobotRescue.Core.Localization;
+using RobotRescue.Core.Station;
 
 namespace RobotRescue.Core.Tests.Translations;
 
@@ -112,4 +115,24 @@ public class TranslationFileTests
 
     private static List<string> Placeholders(string text) =>
         [.. Regex.Matches(text, @"\{[A-Za-z_]+\}|%[sd]").Select(m => m.Value).Order()];
+
+    [Fact]
+    public void Every_station_room_and_every_robot_has_a_name_in_both_languages()
+    {
+        var robots = HomeRockPuzzles.All.Select(p => p.RobotKey).Distinct().ToList();
+        Assert.Equal(5, robots.Count);
+
+        foreach (var language in Languages)
+        {
+            var entries = Load(language).Entries;
+            foreach (var room in StationRooms.Order)
+            {
+                Assert.True(entries.ContainsKey(TranslationKeys.Room(room)), $"{language}: missing {TranslationKeys.Room(room)}");
+            }
+            foreach (var robot in robots)
+            {
+                Assert.True(entries.ContainsKey(TranslationKeys.Robot(robot)), $"{language}: missing {TranslationKeys.Robot(robot)}");
+            }
+        }
+    }
 }
