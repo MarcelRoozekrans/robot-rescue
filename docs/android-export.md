@@ -46,6 +46,8 @@ The spike scene shows a counter; every tap raises it by one and flips the backgr
 
 ## Things that were needed
 
+- **A solution file in `game/`** (`RobotRescue.sln`, containing `RobotRescue.csproj`). Without it the export prints "no solution file was found", still produces an APK, but leaves the C# assembly out. That APK installs and then crashes on the first frame (null function pointer in `libgodot_android.so`), which looks like a renderer problem but is not. Always read the export output for `ERROR` lines.
+- **A project icon** (`config/icon`), or the export reports an error.
 - **ETC2/ASTC texture import** must be on (`rendering/textures/vram_compression/import_etc2_astc`, set in `project.godot`), or the export is refused.
 - The debug keystore comes from the environment variables set by the bootstrap script (`GODOT_ANDROID_KEYSTORE_DEBUG_*`).
 - Godot prints "Exporting to Android when using C#/.NET is experimental". The export still completes.
@@ -55,7 +57,7 @@ The spike scene shows a counter; every tap raises it by one and flips the backgr
 ## Result
 
 - Export: works, headless, from a clean checkout.
-- Run on a phone: see the section below.
+- Run on a phone: tested on a Qualcomm Adreno 735 phone with Android 16 using the Mobile (Vulkan) renderer. The app starts and the .NET runtime loads. Tap behaviour: confirmed by hand, see the pull request.
 
 ## Blockers
 
