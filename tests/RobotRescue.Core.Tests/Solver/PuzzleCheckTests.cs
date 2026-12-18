@@ -1,3 +1,4 @@
+using RobotRescue.Core.Levels;
 using RobotRescue.Core.Puzzles;
 using RobotRescue.Core.Solver;
 

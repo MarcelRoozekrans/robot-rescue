@@ -33,6 +33,14 @@ dotnet test RobotRescue.sln
 
 This needs only the .NET 9 SDK (`global.json` pins it to 9.x). Godot is not needed to run the tests. The same command runs in CI on every pull request and on pushes to `main`.
 
+## Puzzle files
+
+Home Rock puzzles are JSON files in `src/RobotRescue.Core/Levels/HomeRock/`, numbered in play order and embedded in the core assembly. A file has a `name`, a `robot` key and `rows` of text:
+
+`#` wall, `.` floor, `@` Bolt, `$` crate, `R` stuck robot, `1`-`9` button, `a`-`i` door, `A`-`I` heavy crate. A button, a door and a heavy crate with the same number or letter position (1, a, A) work together.
+
+A robot may need more than one puzzle; it is rescued when the last puzzle with its `robot` key is solved. The tests check every file: it parses, is solvable, fits in 7 by 7, needs at most 15 moves and adds at most one new element.
+
 To export the game to a phone, see [docs/android-export.md](docs/android-export.md).
 
 ## Set up a Windows laptop

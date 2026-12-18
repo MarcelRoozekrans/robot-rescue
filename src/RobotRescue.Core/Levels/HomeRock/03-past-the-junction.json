@@ -1,0 +1,9 @@
+{
+  "name": "past-the-junction",
+  "robot": "robot-2",
+  "rows": [
+    "@$....",
+    "##.###",
+    "##R###"
+  ]
+}

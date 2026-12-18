@@ -1,0 +1,9 @@
+{
+  "name": "first-door",
+  "robot": "robot-3",
+  "rows": [
+    "@..$1",
+    "###a#",
+    "###R#"
+  ]
+}
