@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/Common/LanguageButton.cs" id="1"]
+
+[node name="LanguageButton" type="Button"]
+custom_minimum_size = Vector2(240, 120)
+theme_override_font_sizes/font_size = 48
+text = "language.switch_to"
+script = ExtResource("1")

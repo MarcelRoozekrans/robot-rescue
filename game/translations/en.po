@@ -1,0 +1,80 @@
+# English texts of Robot Rescue. Keys are the msgid; the player sees the msgstr.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "app.title"
+msgstr "Robot Rescue"
+
+msgid "language.switch_to"
+msgstr "Nederlands"
+
+msgid "room.landing-pad"
+msgstr "Landing pad"
+
+msgid "room.charging-bay"
+msgstr "Charging bay"
+
+msgid "room.crew-quarters"
+msgstr "Crew quarters"
+
+msgid "room.lookout-tower"
+msgstr "Lookout tower"
+
+msgid "room.repair-bay"
+msgstr "Repair bay"
+
+msgid "robot.robot-1"
+msgstr "Sparky"
+
+msgid "robot.robot-2"
+msgstr "Whirr"
+
+msgid "robot.robot-3"
+msgstr "Bumble"
+
+msgid "robot.robot-4"
+msgstr "Zip"
+
+msgid "robot.robot-5"
+msgstr "Clank"
+
+msgid "station.rescue_next"
+msgstr "Rescue the next robot"
+
+msgid "station.all_rescued"
+msgstr "All robots are safe!"
+
+msgid "station.next_planet_locked"
+msgstr "Frost Moon: locked"
+
+msgid "puzzle.hint"
+msgstr "Hint"
+
+msgid "puzzle.reset"
+msgstr "Start over"
+
+msgid "puzzle.back"
+msgstr "Back"
+
+msgid "puzzle.robot_rescued"
+msgstr "Robot rescued!"
+
+msgid "puzzle.stuck"
+msgstr "Oops, stuck - tap start over"
+
+msgid "puzzle.instruction_move"
+msgstr "Swipe to move Bolt"
+
+msgid "puzzle.instruction_push"
+msgstr "Push the crate out of the way"
+
+msgid "puzzle.instruction_door"
+msgstr "Put a crate on the button"
+
+msgid "puzzle.instruction_heavy"
+msgstr "The button makes the big crate pushable"
+
+msgid "puzzle.instruction_two"
+msgstr "Rescue both robots"

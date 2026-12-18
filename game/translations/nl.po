@@ -1,0 +1,80 @@
+# Nederlandse teksten van Robot Rescue. De sleutel is de msgid; de speler ziet de msgstr.
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "app.title"
+msgstr "Robot Rescue"
+
+msgid "language.switch_to"
+msgstr "English"
+
+msgid "room.landing-pad"
+msgstr "Landingsplaats"
+
+msgid "room.charging-bay"
+msgstr "Oplaadhoek"
+
+msgid "room.crew-quarters"
+msgstr "Slaapverblijf"
+
+msgid "room.lookout-tower"
+msgstr "Uitkijktoren"
+
+msgid "room.repair-bay"
+msgstr "Reparatiehoek"
+
+msgid "robot.robot-1"
+msgstr "Sparky"
+
+msgid "robot.robot-2"
+msgstr "Whirr"
+
+msgid "robot.robot-3"
+msgstr "Bumble"
+
+msgid "robot.robot-4"
+msgstr "Zip"
+
+msgid "robot.robot-5"
+msgstr "Clank"
+
+msgid "station.rescue_next"
+msgstr "Red de volgende robot"
+
+msgid "station.all_rescued"
+msgstr "Alle robots zijn veilig!"
+
+msgid "station.next_planet_locked"
+msgstr "Ijsmaan: op slot"
+
+msgid "puzzle.hint"
+msgstr "Hint"
+
+msgid "puzzle.reset"
+msgstr "Opnieuw"
+
+msgid "puzzle.back"
+msgstr "Terug"
+
+msgid "puzzle.robot_rescued"
+msgstr "Robot gered!"
+
+msgid "puzzle.stuck"
+msgstr "Oeps, vast - tik op opnieuw"
+
+msgid "puzzle.instruction_move"
+msgstr "Veeg om Bolt te bewegen"
+
+msgid "puzzle.instruction_push"
+msgstr "Duw de kist uit de weg"
+
+msgid "puzzle.instruction_door"
+msgstr "Zet een kist op de knop"
+
+msgid "puzzle.instruction_heavy"
+msgstr "Met de knop kun je de grote kist duwen"
+
+msgid "puzzle.instruction_two"
+msgstr "Red allebei de robots"
