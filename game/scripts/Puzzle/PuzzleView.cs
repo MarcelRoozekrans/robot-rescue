@@ -21,6 +21,9 @@ public partial class PuzzleView : Control
 
     public event Action<Direction>? Swiped;
 
+    /// <summary>The robot waiting in this puzzle, which decides what the stuck robots look like.</summary>
+    public string RobotKey { get; set; } = "";
+
     public void Show(PuzzleGame game)
     {
         _game = game;
@@ -95,15 +98,13 @@ public partial class PuzzleView : Control
             {
                 var p = new Position(x, y);
                 var tile = Tile(p);
-                if (def.IsWall(p))
-                {
-                    DrawRect(tile, Palette.BgDeep);
-                    DrawRect(tile.Grow(-line / 2), Palette.Outline, false, line);
-                    continue;
-                }
-
                 DrawRect(tile, Palette.BgBase);
                 DrawRect(tile, Palette.BgDeep.Lerp(Palette.BgBase, 0.7f), false, 1f);
+                if (def.IsWall(p))
+                {
+                    DrawTextureRect(Art.Wall, tile.Grow(cell * 0.04f), false);
+                    continue;
+                }
 
                 var buttonChannel = def.ButtonChannelAt(p);
                 if (buttonChannel != 0)
@@ -120,13 +121,14 @@ public partial class PuzzleView : Control
 
         for (var i = 0; i < def.Robots.Length; i++)
         {
+            DrawTextureRect(Art.Goal, Tile(def.Robots[i]).Grow(cell * 0.04f), false);
             DrawRobot(Tile(def.Robots[i]), state.IsRobotRescued(i), line);
         }
         foreach (var crate in state.Crates)
         {
-            DrawCrate(Tile(crate.Position), crate, line);
+            DrawCrate(Tile(crate.Position), crate);
         }
-        DrawBolt(Tile(state.Bolt), line);
+        DrawBolt(Tile(state.Bolt));
 
         if (_hint is { } hint)
         {
@@ -169,15 +171,10 @@ public partial class PuzzleView : Control
         DrawDots(tile, channel, tile.Position.Y + tile.Size.Y * 0.14f, open ? Palette.Outline : Palette.BgBase);
     }
 
-    private void DrawCrate(Rect2 tile, Crate crate, float line)
+    private void DrawCrate(Rect2 tile, Crate crate)
     {
-        var body = tile.Grow(-tile.Size.X * 0.12f);
-        var heavy = crate.IsHeavy;
-        DrawRect(body, heavy ? Palette.Crate.Darkened(0.3f) : Palette.Crate);
-        DrawRect(body, Palette.Outline, false, heavy ? line * 2 : line);
-        DrawLine(body.Position, body.End, Palette.Outline, line);
-        DrawLine(new Vector2(body.End.X, body.Position.Y), new Vector2(body.Position.X, body.End.Y), Palette.Outline, line);
-        if (heavy)
+        DrawTextureRect(crate.IsHeavy ? Art.HeavyCrate : Art.Crate, tile.Grow(tile.Size.X * 0.02f), false);
+        if (crate.IsHeavy)
         {
             DrawDots(tile, crate.HeavyChannel, tile.Position.Y + tile.Size.Y * 0.5f, Palette.Spark);
         }
@@ -185,35 +182,22 @@ public partial class PuzzleView : Control
 
     private void DrawRobot(Rect2 tile, bool rescued, float line)
     {
-        var center = tile.GetCenter();
-        var r = tile.Size.X * 0.3f;
-        var color = rescued ? Palette.RescueGreen : Palette.RobotRed;
-        DrawLine(center + new Vector2(0, -r), center + new Vector2(0, -r * 1.5f), Palette.Outline, line);
-        DrawCircle(center + new Vector2(0, -r * 1.6f), line * 1.2f, Palette.Outline);
-        DrawCircle(center, r, color);
-        DrawArc(center, r, 0, Mathf.Tau, 32, Palette.Outline, line);
+        var center = tile.GetCenter() + new Vector2(0, -tile.Size.Y * 0.04f);
+        // A robot that is still stuck is dimmed. A rescued one is in full colour and has a tick.
+        RobotArt.Draw(this, center, tile.Size.X * 0.98f, RobotKey, 1f, rescued ? Colors.White : new Color(0.55f, 0.6f, 0.7f));
         if (rescued)
         {
-            DrawPolyline([center + new Vector2(-r * 0.5f, 0), center + new Vector2(-r * 0.1f, r * 0.4f), center + new Vector2(r * 0.5f, -r * 0.4f)], Palette.Outline, line * 1.5f);
-        }
-        else
-        {
-            DrawCircle(center + new Vector2(-r * 0.35f, -r * 0.1f), r * 0.16f, Palette.Outline);
-            DrawCircle(center + new Vector2(r * 0.35f, -r * 0.1f), r * 0.16f, Palette.Outline);
-            DrawLine(center + new Vector2(-r * 0.3f, r * 0.45f), center + new Vector2(r * 0.3f, r * 0.45f), Palette.Outline, line);
+            var badge = tile.Position + new Vector2(tile.Size.X * 0.82f, tile.Size.Y * 0.2f);
+            var r = tile.Size.X * 0.15f;
+            DrawCircle(badge, r, Palette.RescueGreen);
+            DrawArc(badge, r, 0, Mathf.Tau, 24, Palette.Outline, line);
+            DrawPolyline([badge + new Vector2(-r * 0.5f, 0), badge + new Vector2(-r * 0.1f, r * 0.4f), badge + new Vector2(r * 0.5f, -r * 0.4f)], Palette.Outline, line * 1.4f);
         }
     }
 
-    private void DrawBolt(Rect2 tile, float line)
+    private void DrawBolt(Rect2 tile)
     {
-        var body = tile.Grow(-tile.Size.X * 0.18f);
-        DrawRect(body, Palette.RobotBlue);
-        DrawRect(body, Palette.Outline, false, line);
-        var eyeY = body.Position.Y + body.Size.Y * 0.38f;
-        var eyeR = body.Size.X * 0.13f;
-        DrawCircle(new Vector2(body.Position.X + body.Size.X * 0.3f, eyeY), eyeR, Palette.RobotYellow);
-        DrawCircle(new Vector2(body.Position.X + body.Size.X * 0.7f, eyeY), eyeR, Palette.RobotYellow);
-        DrawRect(new Rect2(body.Position + new Vector2(body.Size.X * 0.2f, body.Size.Y * 0.72f), new Vector2(body.Size.X * 0.6f, line * 1.5f)), Palette.RobotYellow);
+        RobotArt.Draw(this, tile.GetCenter() + new Vector2(0, -tile.Size.Y * 0.04f), tile.Size.X * 1.05f, "bolt");
     }
 
     private void DrawHintArrow(Rect2 tile, Direction direction, float line)

@@ -2,7 +2,7 @@ using Godot;
 
 namespace RobotRescue;
 
-/// <summary>The Spark shard: dull at first, glowing once Home Rock is complete.</summary>
+/// <summary>The Spark shard: a dull crystal at first, glowing once Home Rock is complete.</summary>
 public partial class ShardView : Control
 {
     private float _lit;
@@ -19,7 +19,7 @@ public partial class ShardView : Control
         }
     }
 
-    public override void _Ready() => CustomMinimumSize = new Vector2(140, 140);
+    public override void _Ready() => CustomMinimumSize = new Vector2(170, 170);
 
     public override void _Process(double delta)
     {
@@ -32,17 +32,17 @@ public partial class ShardView : Control
 
     public override void _Draw()
     {
-        var c = Size / 2;
-        var r = Mathf.Min(Size.X, Size.Y) * 0.32f;
+        var texture = Art.SparkShard;
+        var side = Mathf.Min(Size.X, Size.Y);
+        var full = new Rect2((Size - new Vector2(side, side)) / 2, new Vector2(side, side));
+
+        // The dull crystal is always there. The lit one, with its halo, fades in on top of it.
+        DrawTextureRect(Art.SparkCrystal, full, false, new Color(0.26f, 0.31f, 0.4f));
         if (_lit > 0f)
         {
-            var glow = r * (1.5f + 0.15f * Mathf.Sin((float)_time * 4f)) * _lit;
-            DrawCircle(c, glow, new Color(Palette.Spark, 0.25f * _lit));
-            DrawCircle(c, glow * 0.7f, new Color(Palette.Spark, 0.35f * _lit));
+            var pulse = 1f + 0.04f * Mathf.Sin((float)_time * 4f);
+            var lit = new Rect2(full.GetCenter() - full.Size * pulse / 2, full.Size * pulse);
+            DrawTextureRect(texture, lit, false, new Color(1, 1, 1, _lit));
         }
-        Vector2[] shard = [c + new Vector2(0, -r * 1.2f), c + new Vector2(r * 0.8f, 0), c + new Vector2(0, r * 1.2f), c + new Vector2(-r * 0.8f, 0)];
-        DrawColoredPolygon(shard, Palette.BgDeep.Lerp(Palette.Spark, _lit));
-        DrawPolyline([.. shard, shard[0]], Palette.Outline, 5f);
-        DrawLine(c + new Vector2(-r * 0.2f, -r * 0.5f), c + new Vector2(r * 0.1f, -r * 0.2f), Palette.BgBase, 4f);
     }
 }
